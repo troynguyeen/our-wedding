@@ -163,7 +163,11 @@ pulses with a ring until it is tapped.
 RSVP_ENDPOINT: 'https://script.google.com/macros/s/AKfy…/exec',
 ```
 
-Responses land in a sheet called `RSVP`: timestamp, name, attending, guests, wishes.
+Responses land in a sheet called `RSVP` (Thời gian, Tên, Trả lời, Số khách, Lời chúc), with
+a purple header, banded rows and the answer coloured: green *Tham dự*, red *Không tham dự*,
+yellow *Khác*. The answer is a dropdown, so it can be corrected by hand. After changing the
+script, run `setup` again and publish a new version (**Manage deployments ▸ Edit ▸ New
+version**); the `/exec` URL stays the same.
 The `Summary` sheet counts the people coming, and each reply is emailed to the script's
 owner (set `NOTIFY_EMAIL` to send it elsewhere). Replies that trip the hidden bot trap go
 to `Spam`. A guest who sends twice appears twice, so delete the older row.

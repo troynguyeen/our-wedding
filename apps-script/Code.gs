@@ -6,8 +6,9 @@
  *          Deploy ▸ New deployment ▸ Web app │ Execute as: Me │ Who has access: Anyone
  *          Copy the /exec URL into  js/config.js  →  RSVP_ENDPOINT
  *
- * After editing this file: Deploy ▸ Manage deployments ▸ Edit ▸ New version,
- * otherwise the /exec URL keeps running the old code.
+ * After editing this file: run `setup` again, then
+ * Deploy ▸ Manage deployments ▸ Edit ▸ Version: New version ▸ Deploy.
+ * Otherwise the /exec URL keeps running the old code. The URL does not change.
  *
  * Writes one row per reply to the "RSVP" sheet, keeps head counts on the
  * "Summary" sheet and emails a notice for each reply. Uses a document lock so
@@ -17,15 +18,28 @@
 var SHEET_NAME = 'RSVP';
 var SUMMARY_NAME = 'Summary';
 var SPAM_NAME = 'Spam';
-var HEADERS = ['Timestamp', 'Name', 'Attending', 'Guests', 'Wishes', 'User Agent'];
+var HEADERS = ['Thời gian', 'Tên', 'Trả lời', 'Số khách', 'Lời chúc', 'Trình duyệt'];
+
+/** What the sheet shows for each answer, and its colours (fill, text). */
+var LABELS = { yes: 'Tham dự', no: 'Không tham dự', other: 'Khác' };
+var COLORS = {
+  yes:   ['#c8ecd2', '#1d5b2f'],
+  no:    ['#f8cfc8', '#8a2a1c'],
+  other: ['#fbeeb0', '#6b5300']
+};
+var HEADER_BG = '#5b3f8f';
+var BAND_BG = '#f6f3fa';
 
 /** Where the notices go. Empty = the account that owns this script. */
 var NOTIFY_EMAIL = '';
 
-/** Run once from the editor: creates the sheets and asks for permissions. */
+/** Run from the editor: creates and formats the sheets, asks for permissions.
+ *  Safe to run again at any time. */
 function setup() {
-  getSheet_(SHEET_NAME);
-  getSummary_();
+  formatSheet_(getSheet_(SHEET_NAME));
+  var spam = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SPAM_NAME);
+  if (spam) formatSheet_(spam);
+  writeSummary_(getSummarySheet_());
   MailApp.getRemainingDailyQuota();
   Session.getEffectiveUser().getEmail();
 }
@@ -48,7 +62,7 @@ function doPost(e) {
     if (!name) return json({ ok: false, error: 'MISSING_NAME' });
 
     var attending = String(payload.attending || '');
-    if (['yes', 'no', 'other'].indexOf(attending) < 0) {
+    if (!LABELS.hasOwnProperty(attending)) {
       return json({ ok: false, error: 'MISSING_ATTENDING' });
     }
 
@@ -70,12 +84,14 @@ function doPost(e) {
     getSheet_(spam ? SPAM_NAME : SHEET_NAME).appendRow([
       new Date(),
       asText_(reply.name),
-      reply.attending,
+      LABELS[reply.attending],
       reply.guests,
       asText_(reply.wishes),
       asText_(String(payload.ua || '').slice(0, 200))
     ]);
-    getSummary_();
+    if (!SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SUMMARY_NAME)) {
+      writeSummary_(getSummarySheet_());
+    }
 
     if (spam) reply = null;
   } catch (err) {
@@ -95,45 +111,102 @@ function doGet() {
 
 function getSheet_(sheetName) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADERS);
-    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
-    sheet.setFrozenRows(1);
+  var sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+    formatSheet_(sheet);
   }
   return sheet;
 }
 
-/** Live formulas, so deleting or correcting a row updates the totals. */
-function getSummary_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(SUMMARY_NAME);
-  if (sheet) return sheet;
+/** Header, colours, column widths and the answer dropdown. Rows already in
+ *  the sheet are kept; answers stored as yes / no / other are relabelled. */
+function formatSheet_(sheet) {
+  var cols = HEADERS.length;
+  var rows = sheet.getMaxRows();
 
-  sheet = ss.insertSheet(SUMMARY_NAME);
+  sheet.getRange(1, 1, 1, cols).setValues([HEADERS])
+    .setBackground(HEADER_BG).setFontColor('#ffffff').setFontWeight('bold')
+    .setVerticalAlignment('middle');
+  sheet.setRowHeight(1, 36);
+  sheet.setFrozenRows(1);
+
+  var last = sheet.getLastRow();
+  if (last > 1) {
+    var answers = sheet.getRange(2, 3, last - 1, 1);
+    answers.setValues(answers.getValues().map(function (r) {
+      return [LABELS[r[0]] || r[0]];
+    }));
+  }
+
+  [150, 200, 130, 90, 360, 220].forEach(function (w, i) { sheet.setColumnWidth(i + 1, w); });
+  sheet.getRange(2, 1, rows - 1, 1).setNumberFormat('dd/MM/yyyy HH:mm');
+  sheet.getRange(2, 4, rows - 1, 1).setHorizontalAlignment('center');
+  sheet.getRange(2, 5, rows - 1, 1).setWrap(true);
+  sheet.getRange(2, 1, rows - 1, cols).setVerticalAlignment('top');
+  sheet.hideColumns(6);
+
+  sheet.getBandings().forEach(function (b) { b.remove(); });
+  sheet.getRange(1, 1, rows, cols)
+    .applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, true, false)
+    .setHeaderRowColor(HEADER_BG)
+    .setFirstRowColor('#ffffff')
+    .setSecondRowColor(BAND_BG);
+
+  // the couple can correct an answer by hand from the same three choices
+  var answerCol = sheet.getRange(2, 3, rows - 1, 1);
+  answerCol.setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInList([LABELS.yes, LABELS.no, LABELS.other], true)
+    .setAllowInvalid(true)
+    .build());
+  answerCol.setHorizontalAlignment('center').setFontWeight('bold');
+
+  sheet.setConditionalFormatRules(Object.keys(LABELS).map(function (k) {
+    return SpreadsheetApp.newConditionalFormatRule()
+      .whenTextEqualTo(LABELS[k])
+      .setBackground(COLORS[k][0])
+      .setFontColor(COLORS[k][1])
+      .setRanges([answerCol])
+      .build();
+  }));
+}
+
+function getSummarySheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(SUMMARY_NAME) || ss.insertSheet(SUMMARY_NAME);
+}
+
+/** Live formulas, so deleting or correcting a row updates the totals. */
+function writeSummary_(sheet) {
+  var src = "'" + SHEET_NAME + "'!";
   var rows = [
-    ['Guests coming', '=SUMIF(RSVP!C2:C, "yes", RSVP!D2:D)'],
-    ['Replies: coming', '=COUNTIF(RSVP!C2:C, "yes")'],
-    ['Replies: not coming', '=COUNTIF(RSVP!C2:C, "no")'],
-    ['Replies: other (read the wishes)', '=COUNTIF(RSVP!C2:C, "other")']
+    ['Tổng số khách sẽ đến', '=SUMIF(' + src + 'C2:C, "' + LABELS.yes + '", ' + src + 'D2:D)'],
+    ['Số phản hồi: tham dự', '=COUNTIF(' + src + 'C2:C, "' + LABELS.yes + '")'],
+    ['Số phản hồi: không tham dự', '=COUNTIF(' + src + 'C2:C, "' + LABELS.no + '")'],
+    ['Số phản hồi: khác (xem lời chúc)', '=COUNTIF(' + src + 'C2:C, "' + LABELS.other + '")']
   ];
-  sheet.getRange(1, 1, rows.length, 2).setValues(rows);
+  sheet.clear();
+  sheet.getRange(1, 1, rows.length, 2).setValues(rows).setVerticalAlignment('middle');
   sheet.getRange(1, 1, rows.length, 1).setFontWeight('bold');
-  sheet.autoResizeColumn(1);
-  return sheet;
+  sheet.getRange(1, 1, 1, 2).setBackground(HEADER_BG).setFontColor('#ffffff').setFontWeight('bold');
+  sheet.getRange(1, 2, 1, 1).setFontSize(14);
+  sheet.getRange(2, 2, rows.length - 1, 1).setBackground(BAND_BG);
+  sheet.getRange(1, 2, rows.length, 1).setHorizontalAlignment('center');
+  sheet.setColumnWidth(1, 260);
+  sheet.setColumnWidth(2, 110);
+  for (var r = 1; r <= rows.length; r++) sheet.setRowHeight(r, 32);
 }
 
 /** A failed email must never fail a reply that is already saved. */
 function notify_(reply) {
   try {
-    var answer = { yes: 'coming', no: 'not coming', other: 'other' }[reply.attending];
     MailApp.sendEmail(
       NOTIFY_EMAIL || Session.getEffectiveUser().getEmail(),
-      'RSVP: ' + reply.name + ' — ' + answer,
-      'Name: ' + reply.name + '\n' +
-      'Answer: ' + answer + '\n' +
-      'Guests: ' + reply.guests + '\n' +
-      'Wishes: ' + (reply.wishes || '-')
+      'RSVP: ' + reply.name + ' — ' + LABELS[reply.attending],
+      'Tên: ' + reply.name + '\n' +
+      'Trả lời: ' + LABELS[reply.attending] + '\n' +
+      'Số khách: ' + reply.guests + '\n' +
+      'Lời chúc: ' + (reply.wishes || '-')
     );
   } catch (err) {
     console.error('RSVP notice not sent: ' + err);
