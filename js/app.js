@@ -821,7 +821,7 @@
         form.classList.add(ok ? 'is-sent' : 'is-error');
         if (state) {
           state.textContent = ok
-            ? 'Thank you, ' + name.split(' ').slice(-1)[0] + '. ' + THANKS[attending]
+            ? 'Thank you, ' + name + '. ' + THANKS[attending]
             : 'We could not reach the server — please try again, or text us directly.';
         }
         if (!ok) btn.disabled = false;
