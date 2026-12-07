@@ -1,0 +1,277 @@
+/* ============================================================
+   Thành & Trinh — wedding invitation
+   Coordinate system
+   -----------------
+   Every layer is positioned in the design's own pixel space:
+   1320 x 2347 (9:16) for pages 1-8, 2732 x N for H1/H2.
+   `--u` converts one design pixel into CSS pixels, so a layer only
+   ever needs its raw Figma/Photoshop coordinates — no rounding drift.
+
+   How the 9:16 frame meets a screen
+   ---------------------------------
+   The frame was designed with a safe zone of 9:13 (1320 x 1907, centred):
+   everything that matters sits inside it.
+     · a phone fills the width and crops the frame's ends a little
+     · a taller screen (in-app browsers, full screen) fills the height
+       instead, trimming a sliver off each side — never black bars
+     · anything squatter than 9:13 (tablet, desktop, landscape) shrinks
+       until the safe zone fits; the blurred ambient fills the sides
+   ============================================================ */
+
+:root{
+  --colw: min(max(100vw, calc(100vh * 0.562420)), calc(100vh * 0.692187));
+  --colw: min(max(100vw, calc(100svh * 0.562420)), calc(100svh * 0.692187));
+  --u: calc(var(--colw) / 1320);          /* pages 1-8 */
+  /* the original 6047-wide canvas, for sizes tuned against it
+     (scratch hint, film title, story panel, drift …) */
+  --o: calc(var(--colw) / 6047);
+
+  --paper:#efece5;
+  --paper-warm:#eae4dc;
+  --ink:#6d2b2b;
+  --ink-deep:#4a1b1b;
+  --ink-soft:#8a4b46;
+  --sage:#b5b394;
+  --sage-dark:#8f8d6f;
+  --night:#0b0d0a;
+
+  --ease-out: cubic-bezier(.16,1,.3,1);
+  --ease-soft: cubic-bezier(.33,1,.68,1);
+  /* slow in, long soft landing: the unfold no longer snaps open */
+  --ease-unfold: cubic-bezier(.5,0,.15,1);
+  --ease-scene: cubic-bezier(.4,0,.2,1);
+
+  /* --- tempo ------------------------------------------------
+     One place to slow the whole deck down or speed it up.
+     --t-scene   cross-fade between two pages
+     --t-in      one layer's entrance
+     --in-delay  entrances wait for the cross-fade to get going
+     --tempo     stretches every per-layer --d written in the markup */
+  --t-scene: 1.4s;
+  --t-in: 1.25s;
+  --in-delay: 380ms;
+  --tempo: 1.5;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+html{ background:var(--night); }
+body{
+  margin:0;
+  background:var(--night);
+  color:#fff;
+  font-family:"EB Garamond",Georgia,"Times New Roman",serif;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+
+/* --fy: the design y kept in the middle of the screen when the frame is
+   taller than the screen (the clamp in .stage keeps the frame covering it).
+   Default: the centre. Pages 7 and 8 keep their top edge instead — the
+   record (the music button) and the monogram sit above the safe zone. */
+.scene[data-scene="7"], .scene[data-scene="8"]{ --fy:0; }
+
+/* --- scroll behaviour ------------------------------------- */
+html{ scroll-behavior:smooth; }
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+
+body.is-locked{ overflow:hidden; }
+
+/* While the deck is running the document must not scroll:
+   pages 1-8 are advanced by tapping, not by scrolling. */
+html.deck-on, html.deck-on body{ overflow:hidden; height:100%; }
+
+/* --- the deck: eight pages stacked, one visible ------------ */
+#deck{
+  position:fixed; inset:0; z-index:50;
+  background:var(--night);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none; user-select:none;
+  touch-action:manipulation;
+  transition:opacity 1.1s var(--ease-scene);
+}
+/* a dragged <img> swallows the pointer stream and kills swipes, so the
+   artwork never takes pointer events itself — the page under it does. */
+#deck img{ pointer-events:none; -webkit-user-drag:none; }
+
+html.deck-done #deck{ opacity:0; visibility:hidden; pointer-events:none; }
+/* `.scene.is-live` would otherwise win over the hidden parent — visibility
+   and pointer-events are both inherited and a child can turn them back on. */
+html.deck-done #deck,
+html.deck-done .scene{ pointer-events:none !important; }
+
+/* A turn never dips to black: the page being left keeps full opacity, under
+   the new one, until the new one has fully covered it — only then does it
+   drop away (unseen). The new page fades in over it while drifting up into
+   place (.stage below), so a turn reads as one smooth move, not a flash. */
+.scene{
+  position:absolute; inset:0;
+  overflow:clip;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity 0s linear var(--t-scene), visibility 0s linear var(--t-scene);
+}
+.scene.is-live{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  z-index:2;
+  transition:opacity var(--t-scene) var(--ease-scene), visibility 0s linear 0s;
+}
+/* Two kinds of turn skip the cross-fade (see show() in app.js):
+   .snap   — the page appears at once, its layers still play their entrance
+             (used under the opening card on 4 → 5)
+   .freeze — the next page starts on exactly the frame the last one ended on
+             (2 → 3 and 3 → 4), so nothing may settle or fade in either */
+.scene.snap, .scene.freeze,
+.scene.freeze .stage{ transition:none !important; }
+.scene.freeze:not(.is-live) .anim{ transition:none !important; }
+
+@media (prefers-reduced-motion:reduce){
+  .scene{transition-duration:.01ms}
+  #deck{transition-duration:.01ms}
+}
+.scene__amb{
+  position:absolute; inset:-8%;
+  background-position:center; background-size:cover;
+  filter:blur(44px) brightness(.4) saturate(.8);
+  transform:scale(1.12);
+  pointer-events:none;
+}
+/* The stage is placed by hand rather than with grid centring: a grid row
+   grows to fit a stage taller than the screen and then sits at the top, which
+   pushed the whole crop to the bottom on phones.
+   top: a frame taller than the screen is cropped around --fy, clamped so it
+   still covers the screen; a frame shorter than the screen is centred. */
+.stage{
+  position:absolute;
+  left:50%;
+  margin-left:calc(var(--colw) / -2);
+  top:clamp(min(calc(100% - 2347 * var(--u)), calc((100% - 2347 * var(--u)) / 2)),
+            calc(50% - var(--fy, 1173.5) * var(--u)),
+            max(0px, calc((100% - 2347 * var(--u)) / 2)));
+  width:var(--colw);
+  height:calc(2347 * var(--u));
+  isolation:isolate;
+  /* every page arrives a little low and a breath closer, and glides up
+     into place as it fades in */
+  transform:translate3d(0, calc(56 * var(--u)), 0) scale(1.025);
+}
+.scene.is-live .stage{
+  transform:none;
+  transition:transform 2.2s cubic-bezier(.22,.61,.24,1);
+}
+/* page 6 has no single backdrop — its three bands arrive one by one */
+.stage--dark{ background:#07080a; }
+.stage__art{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+/* a positioned layer: --x/--y/--w are raw design pixels */
+.lyr{
+  position:absolute;
+  left:calc(var(--x) * var(--u));
+  top:calc(var(--y) * var(--u));
+  width:calc(var(--w) * var(--u));
+  height:auto;
+  display:block;
+  will-change:transform,opacity;
+}
+
+/* --- entrance vocabulary ----------------------------------
+   Taken frame-by-frame off the motion reference. The designer's
+   signature move is a horizontal unfold from an element's left
+   edge; script lettering wipes left-to-right; the opened envelope
+   unfolds downward from its flap.
+   ---------------------------------------------------------- */
+.anim{
+  opacity:0;
+  --dd: calc(var(--in-delay) + var(--d, 0ms) * var(--tempo));
+}
+.scene.is-live .anim,
+.sect .anim.is-in{
+  opacity:1;
+  transform:none;
+  transition:
+    transform var(--t-in)               var(--ease-unfold) var(--dd),
+    opacity   calc(var(--t-in) * .85)   var(--ease-scene)  var(--dd),
+    clip-path calc(var(--t-in) * 1.15)  var(--ease-unfold) var(--dd);
+}
+
+/* unfolds keep full opacity — they grow, they do not fade in */
+.anim[data-in="unfoldX"]{ opacity:1; transform:scaleX(.045); transform-origin:left center; }
+.anim[data-in="unfoldY"]{ opacity:1; transform:scaleY(.05);  transform-origin:center top; }
+.anim[data-in="wipe"]   { opacity:1; clip-path:inset(0 100% 0 0); }
+.anim[data-in="wipeR"]  { opacity:1; clip-path:inset(0 0 0 100%); }
+.anim[data-in="pop"]    { transform:scale(.9); }
+.anim[data-in="rise"]   { transform:translateY(calc(150 * var(--o))); }
+.anim[data-in="fade"]   { transform:none; }
+
+.scene.is-live .anim[data-in="wipe"],  .sect .anim.is-in[data-in="wipe"],
+.scene.is-live .anim[data-in="wipeR"], .sect .anim.is-in[data-in="wipeR"]{
+  clip-path:inset(0 0 0 0);
+}
+
+/* "ink" — lettering that soaks into the paper: a soft blur clears as it darkens */
+.anim[data-in="ink"]{
+  opacity:0;
+  filter:blur(calc(16 * var(--o)));
+  transform:translateY(calc(36 * var(--o)));
+}
+.scene.is-live .anim[data-in="ink"]{
+  opacity:1; filter:none; transform:none;
+  transition:
+    opacity   1.7s var(--ease-scene) var(--dd),
+    filter    1.9s var(--ease-scene) var(--dd),
+    transform 2.1s var(--ease-out)   var(--dd);
+}
+
+/* page 8 arrives as one sheet sliding in from the right */
+.scene[data-enter="wipeR"] .stage{ clip-path:inset(0 0 0 100%); }
+.scene[data-enter="wipeR"].is-live .stage{
+  clip-path:inset(0 0 0 0);
+  transition:clip-path 1.5s var(--ease-unfold), transform 2.2s cubic-bezier(.22,.61,.24,1);
+}
+/* A page that is fading out must not also re-arrange itself. Reset its
+   layers instantly, but only once the cross-fade has finished. */
+.scene:not(.is-live) .anim,
+.scene:not(.is-live) .tuck,
+.scene:not(.is-live) .pocket,
+.scene:not(.is-live) .cardlift,
+.scene:not(.is-live) .emerge,
+.scene:not(.is-live) .fadeout,
+.scene:not(.is-live) .stage{
+  transition-duration:.01ms !important;
+  transition-delay:1.6s !important;
+}
+
+@media (prefers-reduced-motion:reduce){
+  .anim,.scene.is-live .anim,.sect .anim.is-in{transition-duration:.01ms!important;transform:none!important}
+}
+
+/* --- long-form sections (H1 / H2) ------------------------- */
+.sect{
+  /* a scrolling page: the full width on a phone (never wider), and the
+     same column as the deck's safe zone on a desktop */
+  --colw: min(100vw, calc(100vh * 0.692187));
+  --colw: min(100vw, calc(100svh * 0.692187));
+  --u: calc(var(--colw) / 2732);   /* H1 / H2 are authored on a 2732-wide canvas */
+  --in-delay: 0ms;                 /* scroll reveals have no cross-fade to wait for */
+  --tempo: 1;
+  position:relative;
+  width:var(--colw);
+  margin:0 auto;
+  overflow:clip;
+}
+.sect__art{ display:block; width:100%; height:auto; }
+
+/* --- utility ---------------------------------------------- */
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.hit{position:absolute;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hit:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:6px}

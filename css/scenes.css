@@ -1,0 +1,641 @@
+/* =============================================================
+   Component layer — interactive pieces that sit on the artwork
+   ============================================================= */
+
+/* ---------- 1 ▸ scratch-to-reveal (scene 2) ----------------- */
+.scratch{
+  position:absolute;
+  left:calc(var(--x) * var(--u));
+  top:calc(var(--y) * var(--u));
+  width:calc(var(--w) * var(--u));
+  height:calc(var(--h) * var(--u));
+  z-index:3;
+}
+.scratch__foil{ position:absolute; inset:0; width:100%; height:100%; opacity:0; pointer-events:none; }
+.scratch__canvas{
+  position:absolute; inset:0; width:100%; height:100%;
+  touch-action:none; cursor:crosshair; display:block;
+  transition:opacity .75s ease;
+}
+.scratch.is-revealed .scratch__canvas{ opacity:0; pointer-events:none; }
+/* once the foil is gone the "scratch to see details" line bows out, so the
+   hand-off to page 3 is the plain card and nothing else */
+html[data-scratched] .scratch-hint{
+  opacity:0 !important;
+  transition:opacity .8s var(--ease-scene) !important;
+}
+.scratch.nudge{ animation:nudge .55s cubic-bezier(.36,.07,.19,.97); }
+@keyframes nudge{
+  10%,90%{transform:translateX(-1.2%)} 30%,70%{transform:translateX(2%)} 50%{transform:translateX(-2%)}
+}
+.scratch__finger{
+  position:absolute; left:50%; top:46%;
+  width:calc(620 * var(--o)); height:calc(620 * var(--o));
+  margin:calc(-310 * var(--o)) 0 0 calc(-310 * var(--o));
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.32),rgba(255,255,255,0) 62%);
+  pointer-events:none;
+  animation:swipe 2.6s var(--ease-soft) infinite;
+}
+.scratch.is-scratching .scratch__finger,
+.scratch.is-revealed  .scratch__finger{ opacity:0; animation:none; }
+@keyframes swipe{
+  0%,100%{transform:translate(-26%,0);opacity:0}
+  18%{opacity:.9} 50%{transform:translate(26%,6%);opacity:.9} 82%{opacity:0}
+}
+
+/* ---------- 2 ▸ page-6 film --------------------------------- */
+.film{
+  position:absolute; left:0; width:100%;
+  top:calc(899 * var(--u));
+  height:calc(738 * var(--u));
+  overflow:hidden; background:#000; z-index:2;
+}
+.film video{ width:100%; height:100%; object-fit:cover; display:block; }
+.film__title{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:calc(120 * var(--o));
+  background:#000;
+  color:#fff; text-align:center;
+  /* short hold — the film's own soundtrack is already running underneath */
+  transition:opacity .85s ease 2s, visibility 0s linear 2.85s;
+}
+.scene.is-live .film__title{ opacity:0; visibility:hidden; }
+.film__title b{
+  display:block; font-weight:400;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:calc(300 * var(--o));
+  letter-spacing:.055em;
+  font-variant-caps:all-small-caps;
+  white-space:nowrap; overflow:hidden;
+}
+.film__title b::first-letter{ font-variant-caps:normal; font-size:1.34em; }
+.scene.is-live .film__title b{ animation:type 1.45s steps(26,end) .25s both; }
+@keyframes type{ from{ clip-path:inset(0 100% 0 0) } to{ clip-path:inset(0 0 0 0) } }
+.film__title i{
+  font-style:normal; font-family:"Jost",system-ui,sans-serif; font-weight:300;
+  font-size:calc(96 * var(--o)); letter-spacing:.42em; text-indent:.42em;
+  text-transform:uppercase;
+  opacity:0;
+}
+.scene.is-live .film__title i{ animation:fade .7s ease 1.55s both; }
+@keyframes fade{ from{opacity:0;transform:translateY(.5em)} to{opacity:1;transform:none} }
+
+/* ---------- 3 ▸ vinyl = music button (scene 7) -------------- */
+.vinyl{
+  position:absolute;
+  left:calc(var(--x) * var(--u));
+  top:calc(var(--y) * var(--u));
+  width:calc(var(--w) * var(--u));
+  aspect-ratio:1/1;
+  border:0; padding:0; background:none; cursor:pointer; z-index:4;
+  -webkit-tap-highlight-color:transparent;
+}
+.vinyl img{ width:100%; height:100%; display:block; }
+.vinyl.is-playing img{ animation:spin 3.6s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg) } }
+.vinyl::after{
+  content:''; position:absolute; inset:-6%;
+  border-radius:50%; border:calc(5 * var(--o)) solid rgba(255,255,255,.75);
+  opacity:0; transform:scale(.9);
+}
+.vinyl.is-blocked::after{ animation:ring 1.9s ease-out infinite; }
+@keyframes ring{ 0%{opacity:.75;transform:scale(.92)} 70%{opacity:0;transform:scale(1.12)} 100%{opacity:0} }
+.vinyl:focus-visible{ outline:3px solid #fff; outline-offset:6px; border-radius:50%; }
+@media (prefers-reduced-motion:reduce){ .vinyl.is-playing img{animation:none} }
+
+/* ---------- 3b ▸ the music control that outlives the deck --- */
+.mini-music{
+  position:fixed; z-index:60;
+  right:max(14px, env(safe-area-inset-right));
+  bottom:max(14px, env(safe-area-inset-bottom));
+  width:42px; height:42px; padding:0;
+  display:grid; place-items:center;
+  border:0; border-radius:50%; cursor:pointer;
+  color:#efece5;
+  background:rgba(18,16,14,.55);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  box-shadow:0 4px 18px rgba(0,0,0,.4);
+  opacity:0; visibility:hidden; transform:scale(.85);
+  transition:opacity .45s ease, transform .45s var(--ease-out), visibility 0s linear .45s;
+}
+html.deck-done .mini-music{
+  opacity:1; visibility:visible; transform:none; transition-delay:0s, 0s, 0s;
+}
+html.deck-done .mini-music.is-missing{ opacity:0; visibility:hidden; pointer-events:none; }
+.mini-music svg{ width:23px; height:23px; display:block; }
+.mini-music.is-playing svg{ animation:spin 3.6s linear infinite; }
+.mini-music:focus-visible{ outline:2px solid #efece5; outline-offset:3px; }
+@media (prefers-reduced-motion:reduce){ .mini-music.is-playing svg{animation:none} }
+
+/* ---------- 4 ▸ "Our Story" seal (scene 7) ------------------ */
+.seal-hit{
+  position:absolute;
+  left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u));
+  width:calc(var(--w) * var(--u)); height:calc(var(--h) * var(--u));
+  border:0; background:none; padding:0; cursor:pointer; border-radius:50%;
+  z-index:5; -webkit-tap-highlight-color:transparent;
+}
+.seal-hit::after{
+  content:''; position:absolute; inset:2%;
+  border-radius:50%; box-shadow:0 0 0 calc(4 * var(--o)) rgba(255,255,255,.0);
+  transition:box-shadow .3s ease;
+}
+.seal-hit:hover::after{ box-shadow:0 0 0 calc(4 * var(--o)) rgba(255,255,255,.35); }
+.seal-hit:focus-visible{ outline:3px solid #fff; outline-offset:4px; }
+
+
+/* ---------- 5 ▸ live countdown (H1) ------------------------- */
+.cd{
+  position:absolute;
+  left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u));
+  width:calc(var(--w) * var(--u)); height:calc(var(--h) * var(--u));
+  z-index:3;
+  font-family:"Jost",system-ui,sans-serif; font-weight:300;
+  color:#4b1110;                      /* sampled from the printed numerals */
+  font-variant-numeric:tabular-nums;
+}
+/* each group is pinned to the centre of the label printed underneath it */
+.cd b, .cd i{
+  position:absolute;
+  left:calc(var(--cx) * var(--u));
+  top:calc(16 * var(--u));
+  height:calc(124 * var(--u));
+  transform:translateX(-50%);
+  display:flex; align-items:center;
+  font-size:calc(159 * var(--u)); font-weight:300; line-height:1;
+  white-space:nowrap;
+}
+.cd i{ font-style:normal; font-size:calc(140 * var(--u)); }
+
+/* ---------- 6 ▸ RSVP (H2) ----------------------------------- */
+.rsvp{
+  position:absolute;
+  left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u));
+  width:calc(var(--w) * var(--u)); height:calc(var(--h) * var(--u));
+  z-index:4;
+}
+/* the fields sit inside the boxes the design draws; the box itself is art */
+.rsvp .fld{
+  position:absolute;
+  left:calc(var(--fx) * var(--u)); top:calc(var(--fy) * var(--u));
+  width:calc(var(--fw) * var(--u)); height:calc(var(--fh) * var(--u));
+  margin:0; padding:0 calc(56 * var(--u));
+  border:0; background:transparent; outline:0; border-radius:calc(24 * var(--u));
+  font-family:"EB Garamond",Georgia,serif;
+  font-size:calc(84 * var(--u)); color:#3d1414;
+  -webkit-appearance:none; appearance:none;
+}
+.rsvp textarea.fld{ padding-top:calc(44 * var(--u)); resize:none; line-height:1.35; }
+.rsvp .fld::placeholder{ color:#4a1b1b; opacity:.78; }
+.rsvp .fld:focus{ box-shadow:inset 0 0 0 calc(5 * var(--u)) rgba(109,43,43,.28); }
+
+.rsvp .radio{
+  position:absolute;
+  left:calc(var(--fx) * var(--u)); top:calc(var(--fy) * var(--u));
+  width:calc(var(--fs) * var(--u)); height:calc(var(--fs) * var(--u));
+  margin:0; opacity:0; cursor:pointer; z-index:2;
+}
+/* the dot fills the printed ring: 60 % of it, centred */
+.rsvp .dot{
+  position:absolute; pointer-events:none;
+  left:calc((var(--fx) + var(--fs) * .2) * var(--u)); top:calc((var(--fy) + var(--fs) * .2) * var(--u));
+  width:calc(var(--fs) * .6 * var(--u)); height:calc(var(--fs) * .6 * var(--u));
+  border-radius:50%; background:#5d1f1e;
+  transform:scale(0); transition:transform .22s var(--ease-out);
+}
+.rsvp .radio:checked + .dot{ transform:scale(1); }
+.rsvp .radio:focus-visible + .dot{ box-shadow:0 0 0 calc(10 * var(--u)) rgba(109,43,43,.3); transform:scale(.55); }
+
+/* the ▾ is printed on the art, so the picker draws none of its own */
+.rsvp .pick{
+  position:absolute;
+  left:calc(var(--fx) * var(--u)); top:calc(var(--fy) * var(--u));
+  width:calc(var(--fw) * var(--u)); height:calc(var(--fh) * var(--u));
+  border:0; background:transparent; color:#3d1414;
+  font-family:"EB Garamond",Georgia,serif; font-size:calc(80 * var(--u));
+  padding-left:calc(56 * var(--u));
+  -webkit-appearance:none; appearance:none; cursor:pointer; outline:0;
+}
+.rsvp .pick:focus{ box-shadow:inset 0 0 0 calc(5 * var(--u)) rgba(109,43,43,.28); border-radius:calc(24 * var(--u)); }
+
+/* the button is the design's own "Send your reply!" pill — this only adds
+   the feel of pressing it */
+.send{
+  position:absolute;
+  left:calc(var(--fx) * var(--u)); top:calc(var(--fy) * var(--u));
+  width:calc(var(--fw) * var(--u)); height:calc(var(--fh) * var(--u));
+  border:0; padding:0; cursor:pointer; z-index:5;
+  border-radius:999px;
+  background:transparent;
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color .2s ease, transform .22s var(--ease-out);
+}
+.send:hover{ background:rgba(255,255,255,.08); }
+.send:active{ background:rgba(0,0,0,.18); transform:scale(.98); }
+.send:focus-visible{ outline:calc(8 * var(--u)) solid #5d1f1e; outline-offset:calc(10 * var(--u)); }
+.send[disabled]{ cursor:default; background:rgba(239,236,229,.35); transform:none; }
+
+.is-sent  .send, .is-sent .fld, .is-sent .radio, .is-sent .pick{ pointer-events:none }
+.rsvp .state{
+  position:absolute;
+  left:calc(var(--fx) * var(--u)); top:calc(var(--fy) * var(--u));
+  width:calc(var(--fw) * var(--u));
+  margin:0;
+  text-align:center; color:#5d1f1e;
+  font-family:"EB Garamond",Georgia,serif; font-size:calc(72 * var(--u));
+  opacity:0; transition:opacity .4s ease .1s;
+}
+.is-sent .state, .is-error .state{ opacity:1 }
+.is-invalid .fld[name="name"]{ animation:nudge .5s; background:rgba(190,60,50,.14) }
+
+/* ---------- 7 ▸ QR modal ------------------------------------ */
+.letter-hit{
+  position:absolute;
+  left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u));
+  width:calc(var(--w) * var(--u)); height:calc(var(--h) * var(--u));
+  border:0; background:none; padding:0; cursor:pointer; z-index:4;
+  border-radius:calc(20 * var(--u));
+  transition:transform .3s var(--ease-out);
+  -webkit-tap-highlight-color:transparent;
+}
+.letter-hit:hover{ transform:translateY(calc(-14 * var(--u))) rotate(-.5deg); }
+.letter-hit:focus-visible{ outline:3px solid #fff; outline-offset:6px; }
+
+.modal[hidden]{ display:none; }   /* `hidden` must beat `display:grid` */
+.modal{
+  position:fixed; inset:0; z-index:90;
+  display:grid; place-items:center;
+  padding:max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background:rgba(8,8,7,.72);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  opacity:0; transition:opacity .32s ease;
+}
+.modal.is-open{ opacity:1 }
+/* fits any phone: the QR shrinks with the screen's height before the card
+   would overflow, and the card scrolls as a last resort */
+.modal__card{
+  width:min(86vw, 380px);
+  max-height:calc(100vh - 32px);
+  max-height:calc(100svh - 32px);
+  overflow-y:auto; overscroll-behavior:contain;
+  background:#efece5;
+  border-radius:18px;
+  padding:24px 22px 20px;
+  text-align:center;
+  box-shadow:0 30px 80px rgba(0,0,0,.5);
+  transform:translateY(18px) scale(.97);
+  transition:transform .42s var(--ease-out);
+  color:#4a1b1b;
+}
+.modal.is-open .modal__card{ transform:none }
+.modal__card img{
+  width:min(100%, 40vh); width:min(100%, 40svh); height:auto;
+  display:block; margin:0 auto; border-radius:8px;
+}
+
+/* the couple's phone numbers — each row is a tap-to-call link */
+.contact{
+  margin:16px 0 0; padding:14px 0 2px;
+  border-top:1px solid rgba(109,43,43,.22);
+}
+.modal__card .contact__ask{
+  margin:0 0 8px;
+  font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-size:17px;
+  color:#5d1f1e;
+}
+.contact__row{
+  display:flex; align-items:baseline; justify-content:center; gap:12px;
+  min-height:40px; padding:6px 10px;
+  border-radius:12px;
+  color:#4a1b1b; text-decoration:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color .2s ease;
+}
+.contact__row:hover, .contact__row:active{ background:rgba(109,43,43,.08); }
+.contact__row:focus-visible{ outline:2px solid #5d1f1e; outline-offset:2px; }
+.contact__row span{ font-family:"Cormorant Garamond",Georgia,serif; font-weight:500; font-size:18px; }
+.contact__row b{
+  font-family:"Jost",system-ui,sans-serif; font-weight:400; font-size:15px;
+  letter-spacing:.08em; color:#5d1f1e;
+  font-variant-numeric:tabular-nums;
+}
+/* short screens (iPhone SE and the like): tighten the card so it fits whole */
+@media (max-height: 620px){
+  .modal__card{ padding:16px 18px 14px; }
+  .modal__card h4{ margin-bottom:8px; font-size:20px; }
+  .modal__card img{ width:min(100%, 34vh); width:min(100%, 34svh); }
+  .modal__card p{ margin-top:10px; font-size:13.5px; line-height:1.45; }
+  .contact{ margin-top:10px; padding-top:9px; }
+  .modal__card .contact__ask{ margin-bottom:2px; font-size:15.5px; }
+  .contact__row{ min-height:34px; padding:3px 10px; }
+  .modal__close{ margin-top:10px; padding:10px 24px; }
+}
+.modal__card h4{
+  margin:0 0 14px; font-weight:500;
+  font-family:"Cormorant Garamond",Georgia,serif; font-size:23px; letter-spacing:.01em;
+}
+.modal__card p{ margin:14px 0 0; font-size:14.5px; line-height:1.55; color:#6d2b2b }
+.modal__close{
+  margin-top:16px; border:0; cursor:pointer;
+  background:#5d1f1e; color:#f3ece0; border-radius:999px;
+  padding:11px 26px; font-family:"Jost",system-ui,sans-serif;
+  font-size:12px; letter-spacing:.2em; text-indent:.2em; text-transform:uppercase;
+}
+.modal__close:focus-visible{ outline:3px solid #fff; outline-offset:3px }
+
+/* ---------- 8 ▸ tap cue + progress ------------------------- */
+.cue{
+  position:absolute; left:50%; bottom:max(18px, env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  z-index:40; pointer-events:none;
+  display:flex; flex-direction:column; align-items:center; gap:9px;
+  font-family:"Jost",system-ui,sans-serif; font-size:9.5px;
+  letter-spacing:.34em; text-transform:uppercase;
+  color:rgba(255,255,255,.76);
+  text-shadow:0 1px 12px rgba(0,0,0,.7);
+  opacity:0;
+  transition:opacity .6s ease;
+}
+html.deck-on:not([data-at="2"]) .cue,
+html.deck-on[data-at="2"][data-scratched] .cue{ opacity:1 }
+html.deck-done .cue{ opacity:0 }
+
+.cue span{ display:block; margin-right:-.34em; }
+.cue i{
+  display:block; width:16px; height:16px; border-radius:50%;
+  border:1px solid rgba(255,255,255,.8);
+  animation:tapring 2.1s ease-out infinite;
+}
+@keyframes tapring{
+  0%  { transform:scale(.58); opacity:0 }
+  28% { transform:scale(.58); opacity:.95 }
+  70% { transform:scale(1.18); opacity:0 }
+  100%{ transform:scale(1.18); opacity:0 }
+}
+@media (prefers-reduced-motion:reduce){ .cue i{animation:none; opacity:.8} }
+
+/* a hairline that fills as the guest moves through pages 1-8 */
+.progress{
+  position:absolute; top:0; left:0; right:0; height:2px;
+  z-index:45; pointer-events:none;
+  background:rgba(255,255,255,.14);
+  opacity:0; transition:opacity .5s ease;
+}
+html.deck-on .progress{ opacity:1 }
+.progress b{
+  display:block; height:100%; width:0;
+  background:linear-gradient(90deg, rgba(181,179,148,.9), rgba(243,236,224,.95));
+  transition:width 1.4s var(--ease-out);
+}
+
+
+/* ---------- 9 ▸ scene-specific motion ----------------------- */
+
+/* scene 2 — moving on from page 1 in one piece.
+   Page 2 opens on page 1's last frame: the title fades away, the envelope
+   (in .pocket, mapped onto page 1's envelope box) glides down to this
+   page's place, and the card rises out of it (.emerge starts --rise lower,
+   hidden behind the envelope). */
+.fadeout{ opacity:1; }
+.scene[data-scene="2"].is-live .fadeout{ opacity:0; transition:opacity .8s var(--ease-scene) .05s; }
+.scene[data-scene="2"].is-live .pocket{
+  transform:none;
+  transition:transform 1.5s cubic-bezier(.45,0,.2,1) .1s;
+}
+.emerge{ position:absolute; inset:0; transform:translateY(calc(var(--rise) * var(--u))); }
+.scene[data-scene="2"].is-live .emerge{
+  transform:none;
+  transition:transform 1.6s cubic-bezier(.3,0,.18,1) .6s;
+}
+@media (prefers-reduced-motion:reduce){
+  .scene[data-scene="2"].is-live .fadeout,
+  .scene[data-scene="2"].is-live .pocket,
+  .scene[data-scene="2"].is-live .emerge{ transition-duration:.01ms; transition-delay:0s; }
+}
+
+/* scene 3 — the card lifts out of the envelope.
+   Page 3 opens on page 2's last frame, where the card sits lower in the
+   envelope; --lx/--ly/--ls map this page's card box onto page 2's, and the
+   card eases up to where the design shows it while the lettering inks in. */
+.cardlift{
+  position:absolute;
+  left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u));
+  width:calc(var(--w) * var(--u)); height:calc(var(--h) * var(--u));
+  transform-origin:0 0;
+  transform:translate(calc(var(--lx) * var(--u)), calc(var(--ly) * var(--u))) scale(var(--ls));
+}
+.cardlift > img{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.scene[data-scene="3"].is-live .cardlift{
+  transform:none;
+  transition:transform 1.5s cubic-bezier(.45,0,.2,1) .15s;
+}
+@media (prefers-reduced-motion:reduce){
+  .scene[data-scene="3"].is-live .cardlift{ transition-duration:.01ms; transition-delay:0s; }
+}
+
+/* scene 4 — the card slides back into the envelope.
+   Page 4 opens on exactly page 3's last frame (no cross-fade), so the
+   envelope never fades or doubles: it stays fully opaque the whole time.
+   The card and envelope travel together inside .pocket, which is drawn at
+   rest (the envelope where page 1 has it) and starts mapped onto page 3's
+   envelope box by --tx/--ty/--ps:
+     1. the card slides down behind the envelope, which holds still
+        (--travel: from page 3's card box down to its hiding place)
+     2. only then does the pocket glide to rest, so the sealed envelope
+        settles where the closed letter sits on page 1 */
+.pocket{
+  position:absolute; inset:0;
+  transform-origin:0 0;
+  transform:translate(calc(var(--tx) * var(--u)), calc(var(--ty) * var(--u))) scale(var(--ps));
+}
+.tuck{ transform:translateY(calc(-1 * var(--travel) * var(--u))); opacity:1; }
+.scene[data-scene="4"].is-live .tuck{
+  transform:translateY(0);
+  transition:transform 1.9s cubic-bezier(.55,0,.25,1) .3s;
+}
+.scene[data-scene="4"].is-live .pocket{
+  transform:none;
+  transition:transform 1.6s cubic-bezier(.45,0,.2,1) 1.75s;
+}
+@media (prefers-reduced-motion:reduce){
+  .scene[data-scene="4"].is-live .tuck,
+  .scene[data-scene="4"].is-live .pocket{ transition-duration:.01ms; transition-delay:0s; }
+}
+
+/* 4 → 5 — the card opens.
+   Page 4 (the sealed letter) is copied into two leaves that swing open from
+   the centre seam like the covers of a folded card, with page 5 — the
+   opened envelope — already lying underneath. Built in app.js (gateOpen). */
+.gate{
+  position:absolute; inset:0; z-index:30;
+  pointer-events:none;
+  perspective:1500px;
+  perspective-origin:50% 45%;
+}
+.gate__leaf{
+  position:absolute; top:0; bottom:0; width:50%;
+  overflow:hidden;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  /* ends just past edge-on, so the slow tail of the curve is still on
+     screen: the covers ease out of sight instead of being whisked away */
+  transition:transform 2s cubic-bezier(.5,0,.2,1);
+  will-change:transform;
+}
+.gate__leaf--l{ left:0;  transform-origin:left center; }
+.gate__leaf--r{ right:0; transform-origin:right center; }
+.gate.go .gate__leaf--l{ transform:rotateY(-95deg); }
+.gate.go .gate__leaf--r{ transform:rotateY(95deg); }
+/* each leaf carries the whole page, shifted so its half lines up */
+.gate__leaf > .scene{ inset:0 auto 0 0; width:200%; }
+.gate__leaf--r > .scene{ left:-100%; }
+/* light falls off a leaf as it turns away from the screen */
+.gate__shade{
+  position:absolute; inset:0; opacity:0;
+  transition:opacity 2s cubic-bezier(.5,0,.2,1);
+}
+.gate__leaf--l .gate__shade{ background:linear-gradient(to left,  rgba(0,0,0,.55), rgba(0,0,0,.15)); }
+.gate__leaf--r .gate__shade{ background:linear-gradient(to right, rgba(0,0,0,.55), rgba(0,0,0,.15)); }
+.gate.go .gate__shade{ opacity:1; }
+/* the seam: a hairline of light where the two covers part */
+.gate::after{
+  content:''; position:absolute; top:0; bottom:0; left:50%; width:2px; margin-left:-1px;
+  background:linear-gradient(to bottom, rgba(255,250,235,0), rgba(255,250,235,.85) 45%, rgba(255,250,235,0));
+  opacity:0;
+  animation:seam 1.3s ease-out .05s both;
+}
+@keyframes seam{ 0%{opacity:0} 25%{opacity:1} 100%{opacity:0} }
+
+/* scene 5 — butterflies drift (kept running so they never snap back
+   into place while the page is fading out) */
+.flutter{ animation:drift 7.5s ease-in-out 1.1s infinite alternate; }
+.flutter--b{ animation-duration:9.5s; animation-delay:1.5s; }
+@keyframes drift{
+  0%  { transform:translate3d(0,0,0) rotate(0deg) }
+  50% { transform:translate3d(calc(70 * var(--o)), calc(-90 * var(--o)), 0) rotate(-3.5deg) }
+  100%{ transform:translate3d(calc(-60 * var(--o)), calc(-40 * var(--o)), 0) rotate(2.5deg) }
+}
+@media (prefers-reduced-motion:reduce){ .scene.is-live .flutter{animation:none} }
+
+/* H1 — the plate is a button */
+.plate-hit{
+  left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u));
+  width:calc(var(--w) * var(--u)); height:calc(var(--h) * var(--u));
+  border-radius:calc(28 * var(--u));
+  transition:transform .35s var(--ease-out);
+  z-index:3;
+}
+.plate-hit:hover{ transform:translateY(calc(-18 * var(--u))) }
+
+/* H2 — the map card opens Google Maps (the card itself is art) */
+.maplink{
+  position:absolute; display:block;
+  left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u));
+  width:calc(var(--w) * var(--u)); height:calc(var(--h) * var(--u));
+  border-radius:calc(60 * var(--u));
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color .2s ease;
+}
+.maplink:active{ background:rgba(255,255,255,.08); }
+.maplink:focus-visible{ outline:3px solid #fff; outline-offset:6px }
+
+/* H1/H2 share the reveal primitives with the scenes */
+.sect .anim[data-in="rise"] { transform:translateY(calc(120 * var(--u))) }
+.sect .anim[data-in="pop"]  { transform:scale(.965) }
+.sect .anim.is-in{ transform:none }
+
+/* "veil": content printed on the artwork fades in as the guest scrolls to it.
+   The veil is the page without that content, laid over it; it fades away.
+   Veils sit above the live fields but never take a tap. */
+.sect .anim[data-in="veil"]{ opacity:1; transform:none; pointer-events:none; z-index:6; }
+.sect .anim.is-in[data-in="veil"]{
+  opacity:0; transform:none;
+  transition:opacity 1.5s var(--ease-scene) var(--dd);
+}
+/* where there is no clean copy of the backdrop: a soft dark layer in the
+   colour of the margins around the block */
+.veil-dark{
+  position:absolute;
+  left:calc(var(--x) * var(--u)); top:calc(var(--y) * var(--u));
+  width:calc(var(--w) * var(--u)); height:calc(var(--h) * var(--u));
+  background:var(--c);
+  border-radius:calc(80 * var(--u));
+  filter:blur(calc(40 * var(--u)));
+}
+@media (prefers-reduced-motion:reduce){ .sect .anim[data-in="veil"]{ display:none; } }
+
+/* ---------- 10 ▸ H1 and H2 are two separate pages ----------- */
+/* Only one of them exists at a time, so scrolling up on H2 can never run
+   back into H1. The page being left fades first (.sect-leaving), then the
+   other one is shown and unveils itself. */
+#h2{ display:none; }
+html.details-open #h1{ display:none; }
+html.details-open #h2{ display:block; }
+.sect{ animation:unveil .9s var(--ease-out) backwards; transition:opacity .45s ease; }
+html.sect-leaving .sect{ opacity:0; }
+@keyframes unveil{ from{opacity:0; transform:translateY(26px)} to{opacity:1; transform:none} }
+@media (prefers-reduced-motion:reduce){ .sect{animation:none; transition:none} }
+
+/* ---------- 11 ▸ the back button (top-left) ------------------ */
+.back{
+  position:fixed; z-index:70;
+  left:max(12px, env(safe-area-inset-left));
+  top:calc(max(10px, env(safe-area-inset-top)) + 6px);
+  width:38px; height:38px; padding:0;
+  display:grid; place-items:center;
+  border:0; border-radius:50%; cursor:pointer;
+  color:#efece5;
+  background:rgba(18,16,14,.42);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  box-shadow:0 4px 16px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.14);
+  -webkit-tap-highlight-color:transparent;
+  opacity:0; visibility:hidden; transform:translateX(-6px);
+  transition:opacity .45s ease, transform .45s var(--ease-out), visibility 0s linear .45s, background-color .2s ease;
+}
+.back.is-on{ opacity:1; visibility:visible; transform:none; transition-delay:0s, 0s, 0s, 0s; }
+.back:hover{ background:rgba(18,16,14,.6); }
+.back:active{ transform:scale(.92); }
+.back:focus-visible{ outline:2px solid #efece5; outline-offset:3px; }
+.back svg{ width:20px; height:20px; display:block; margin-left:-2px; }
+
+/* ---------- 12 ▸ page 8 as a pop-up over page 7 ------------- */
+.pop[hidden]{ display:none; }
+.pop{
+  position:fixed; inset:0; z-index:80;
+  display:grid; place-items:center;
+  padding:max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  background:rgba(6,7,6,.62);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  opacity:0;
+  transition:opacity .5s ease;
+}
+.pop.is-open{ opacity:1; }
+/* the page keeps its 9:16 shape and fits the screen whole */
+.pop__card{
+  position:relative;
+  height:min(88vh, calc(92vw * 2347 / 1320));
+  height:min(88svh, calc(92vw * 2347 / 1320));
+  aspect-ratio:1320 / 2347;
+  border-radius:16px; overflow:hidden;
+  box-shadow:0 30px 90px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
+  transform:translateY(34px) scale(.95);
+  opacity:0;
+  transition:transform .7s cubic-bezier(.22,.61,.24,1), opacity .5s ease;
+}
+.pop.is-open .pop__card{ transform:none; opacity:1; }
+.pop__card img{ width:100%; height:100%; display:block; object-fit:cover; }
+.pop__x{
+  position:absolute; top:10px; right:10px;
+  width:36px; height:36px; padding:0;
+  display:grid; place-items:center;
+  border:0; border-radius:50%; cursor:pointer;
+  color:#fff;
+  background:rgba(10,8,7,.5);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);
+  -webkit-tap-highlight-color:transparent;
+}
+.pop__x:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+.pop__x svg{ width:18px; height:18px; display:block; }
+@media (prefers-reduced-motion:reduce){ .pop, .pop__card{ transition-duration:.01ms; } }

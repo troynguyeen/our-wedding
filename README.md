@@ -1,186 +1,224 @@
-# Thiệp mời cưới online — Chí Thành & Ngọc Trinh
+# Thành & Trinh — Wedding Invitation
 
-Dựng theo 8 mockup đánh số trong `Wedding/Wedding Invitation Flow/`, ảnh lấy từ
-`Wedding/SOURCE HÌNH/`. Ưu tiên mobile: bố cục không tràn ngang ở bất kỳ bề ngang
-máy nào.
+A mobile-first, scroll-driven invitation built from the original design files.
+No framework, no build step: open `index.html` and it runs.
 
-Chủ nhật **07.03.2027** · Claris Palace Hall, 22 Hiệp Bình, Thủ Đức, TP.HCM.
+```
+index.html
+css/app.css          layout system + scene shell
+css/scenes.css       interactive components (scratch, vinyl, countdown, RSVP, QR)
+js/config.js         ← the only file you need to edit
+js/app.js            runtime
+assets/img/*.webp    backgrounds + cut-out layers
+assets/video/        the page-6 film
+assets/audio/        drop the music here
+apps-script/Code.gs  the RSVP endpoint
+```
 
-## Chạy thử
+## How a guest moves through it
 
-Cần chạy qua HTTP — mở thẳng `file://` sẽ chặn ES module:
+Pages **1–8 are a deck, not a scroll**: eight full-screen pages stacked on top of each
+other, only one visible, cross-fading between them.
+
+| input | result |
+|---|---|
+| tap / click anywhere | next page |
+| swipe up / down | next / previous |
+| ← ↑ → ↓ space | previous / next |
+| **‹** (top-left) | one step back: a page → the page before it, H1 → page 8, H2 → H1, the page-8 pop-up → closed. Hidden on page 1 |
+| page 1 → 2 | one move, no cut: the title fades, the envelope glides down and the silver-covered card rises out of it |
+| page 2 | scratching makes a paper-scratch sound while the finger moves; will not turn until the silver panel is scratched (gives way after 3 tries) — once ~38 % is off, the rest of the foil is swept away and page 3 follows **by itself**, no tap |
+| page 3 | the bare card lifts out of the envelope to where the design has it, and inks itself in line by line: "Save the date", the names, the date |
+| page 3 → 4 | the card slides down into the envelope, which stays put and fully opaque; then the envelope settles up and the title writes itself in |
+| page 4 → 5 | the sealed letter opens like a folded card: two covers swing apart from the centre seam over the opened envelope |
+| page 6 | plays the film **with its own sound**, then turns **itself** when it finishes — no tap needed |
+| page 7 → the wax seal | opens page 8 as a pop-up over page 7 (×, a tap outside, Esc or ‹ close it) |
+| page 8 → tap | the deck lifts and H1 takes over as a normal scrolling page |
+| H1 → the "Our Wedding Details" card | H1 gives way to H2, a page of its own — scrolling up on H2 never runs back into H1 |
+| scrolling H1 / H2 | each block fades in as it is reached, one after another — never all at once |
+| H2 → the letter | the QR for guests who cannot come, with the couple's phone numbers (tap to call) |
+
+On H1 and H2 much of the lettering is printed on the artwork itself, so it is revealed by
+**veils**: a patch of the page *without* that content (`h1v_*`, `h2v_*` — the backdrop with
+the lettering lifted off), laid over it and faded away by the same scroll observer as the
+other layers. Where no clean backdrop exists (H2's map, RSVP card and letter) the veil is a
+soft dark layer in the colour of the surrounding margins (`.veil-dark`).
+
+The phone numbers live in `index.html`, in the QR dialog (`.contact`).
+
+### The motion
+
+Each page plays its entrance when it is tapped into view. The vocabulary was read
+frame-by-frame off `Save the Date_Motion reference.mp4` (54.5 s, 4:9, the same aspect as
+the artwork), and the designer's three moves are:
+
+| token | what it does | where the reference uses it |
+|---|---|---|
+| `unfoldX` | `scaleX(.045) → 1` anchored to the **left edge** | the envelope on p1 |
+| `unfoldY` | `scaleY(.05) → 1` anchored to the **top edge** | the opened envelope on p5 unfolds downward from its flap |
+| `wipe` | `clip-path` reveal **left → right** | all script lettering, the two photo bands of p6 |
+
+Pages 7 and 8 are shown as designed, in one piece, and arrive with the page-level motion
+(cross-fade and settle on p7, a sheet wiping in from the right on p8). On p7 the printed
+record is overlaid by its cut-out, which is the music button and spins while it plays.
+
+Page 8 arrives as one sheet wiping in **from the right** (`data-enter="wipeR"` on the
+section). There is no white flash anywhere: an ordinary turn never dips — the page being
+left holds still underneath until the new one, drifting up into place as it fades in, has
+covered it.
+
+Timing lives in the markup as `--d` (delay) per layer, so re-choreographing a page means
+editing numbers, not CSS. The overall pace is set once, at the top of `css/app.css`:
+`--t-scene` (cross-fade, 1.4 s), `--t-in` (one layer's entrance), `--in-delay` (entrances
+wait for the cross-fade) and `--tempo` (stretches every `--d`).
+
+Pages 1→2, 2→3 and 3→4 do not cross-fade: each begins on the exact frame the last one
+ended on and moves on from there — one envelope travels through all four pages, so nothing
+blinks or ghosts. Page 4→5 is the card-opening (`gateOpen` in `js/app.js`, `.gate` in
+`css/scenes.css`).
+
+While the deck is running the document cannot scroll (`html.deck-on { overflow:hidden }`).
+Once it is done, `html.deck-done` fades the deck out, scrolling is released and H1/H2
+behave as a normal long page. A hairline at the top fills as the guest advances.
+
+Without JavaScript the deck is hidden entirely and the guest gets the written
+invitation (H1 + H2) straight away.
+
+## The coordinate system
+
+Every layer is positioned in the **design's own pixel space** — the 1320 × 2347 (9:16)
+frame for pages 1–8, 2732 × N for the two long sections (H1 2732 × 10218, H2 2732 × 15542).
+One CSS variable converts a design pixel into a CSS pixel:
+
+```css
+--u: calc(var(--colw) / 1320);     /* pages 1-8 */
+--u: calc(var(--colw) / 2732);     /* H1 / H2 */
+```
+
+so a layer is written with the exact numbers measured off the artwork:
+
+```html
+<img class="lyr" style="--x:91.5;--y:851.2;--w:1126.4" src="assets/img/s1_env.webp">
+```
+
+Nothing is hard-coded to a breakpoint, nothing is re-measured per device, and the whole
+invitation scales as one piece. To nudge an element, change its `--x` / `--y`.
+
+### Fitting the 9:16 frame to any screen
+
+The frame has a **safe zone of 9:13** (1320 × 1907, centred) that holds everything that
+matters. `--colw` is `min(max(100vw, 100svh × 9/16), 100svh × 9/13)`:
+
+| screen | what happens |
+|---|---|
+| a phone in a browser (≈ 9:16) | fills the width, the frame's ends are trimmed a little |
+| taller (in-app browsers, full screen) | fills the height, a sliver comes off each side — never black bars |
+| squatter than 9:13 (tablet, desktop, landscape) | shrinks until the safe zone fits; a blurred copy of the page fills the sides |
+
+When the frame is taller than the screen, `--fy` is the design y kept in the middle
+(default: the centre). Pages 7–8 set it to 0 to keep their top edge — the record and
+the monogram sit above the safe zone there.
+
+### Where the page images came from
+
+The new 9:16 designs arrive flattened. Pages 1–5 were rebuilt as layers so they can still
+move: the waterfall background is the original photo re-sampled exactly as the design
+placed it (the strips the designer added either side come from the designs), the pieces
+that did not change (title, envelopes, card, opened envelope, butterflies) are the earlier
+cut-outs placed to sub-pixel accuracy on the new layout, and the silver panel takes the new
+design's colours. Page 6 is the design's two photo bands; pages 7, 8 and H2 are the designs
+themselves; on H1 only the plate changed and it was matted against the H1 background.
+
+---
+
+## 1 · The music — already in place
+
+`assets/audio/the-ordinary.mp3` holds your track (3:07). It was re-encoded from the
+4.4 MB original to 3.0 MB at 128 kbps, with a 1.2 s fade-in and a 2.6 s fade-out so the
+loop seam is silence-to-silence instead of a hard cut.
+
+To swap it, drop a new file at that same path, or point `js/config.js` elsewhere:
+
+```js
+MUSIC_SRC: 'https://your-cdn.example.com/the-ordinary.mp3',
+```
+
+The track fades in automatically when a guest reaches page 7, and the vinyl record is a
+play/pause button. It keeps playing past the deck, so a small matching control
+(`#mini-music`) sits in the bottom-right corner of the scrolling pages — otherwise the
+guest would have no way to silence it once the vinyl is gone. If the file cannot be
+loaded at all, that control hides itself rather than offering a dead button. Browsers block autoplay until the visitor has interacted — the scratch
+on page 2 counts, so by page 7 playback is allowed. If a browser still refuses, the record
+pulses with a ring until it is tapped.
+
+## 2 · Wire up the RSVP
+
+1. Create a Google Sheet.
+2. **Extensions ▸ Apps Script**, delete the placeholder, paste **`apps-script/Code.gs`**.
+3. **Deploy ▸ New deployment ▸ Web app** — *Execute as:* **Me**, *Who has access:* **Anyone**.
+4. Copy the `…/exec` URL into `js/config.js`:
+
+```js
+RSVP_ENDPOINT: 'https://script.google.com/macros/s/AKfy…/exec',
+```
+
+Responses land in a sheet called `RSVP`: timestamp, name, attending, guests, wishes.
+Left empty, the form still validates and thanks the guest but stores nothing.
+
+The request is sent as `text/plain` on purpose — that keeps it a CORS "simple request",
+which is the only kind an Apps Script web app can answer without a preflight.
+
+## 3 · The rest of `js/config.js`
+
+| key | meaning |
+|---|---|
+| `EVENT_ISO` | what the countdown counts down to |
+| `MAPS_URL` | where the map card opens |
+| `SCRATCH_THRESHOLD` | share of the silver panel that must be removed (0–1) |
+| `MUSIC_VOLUME` | 0–1 |
+
+---
+
+## Deploying
+
+It is a static site — any host works:
 
 ```bash
-python3 -m http.server 8099
+npx vercel deploy --prod
 ```
-
-Rồi mở <http://localhost:8099>.
-
-## Cấu trúc
-
-```
-index.html              onboarding + 3 màn hình
-css/
-  tokens.css            bảng màu, thang chữ, nền tảng chống tràn
-  onboarding.css        phong thư · cào thiệp · mở thư
-  home.css              collage, đếm ngược, sổ mời, đĩa
-  story.css             sân khấu khoá tỉ lệ, dựng đúng mockup 7
-  detail.css            trái tim, lịch trình, bản đồ, RSVP
-js/
-  main.js               khởi động, nối các module
-  router.js             chuyển màn hình + vuốt ngang
-  onboarding.js         máy trạng thái 5 bước
-  scratch.js            lớp nhũ bạc cào được
-  sfx.js                tiếng cào giấy, bám theo ngón tay
-  reveal.js             hiện dần khi cuộn + thị sai
-  countdown.js          đếm ngược, neo ở +07:00
-  audio.js              nhạc nền theo đĩa than
-  rsvp.js               form xác nhận tham dự
-assets/photos/          ảnh WebP dựng từ SOURCE HÌNH
-tools/                  script dựng ảnh + kiểm thử (không deploy)
-```
-
-## Luồng
-
-```
-onboarding: niêm phong → cào → hiện thiệp → thư đóng lại → thư mở → HOME
-HOME  ──[triện Our Story]──▶  OUR STORY  ──[nav ›]──▶  WEDDING DETAIL
-      ──[đĩa Wedding Details]────────────────────────▶
-```
-
-Ba màn nằm chung một tài liệu, chuyển bằng mờ chồng chứ không tải lại trang: không
-chớp trắng, nhạc chạy xuyên suốt, ảnh giữ nguyên trong cache. Trên máy cảm ứng có
-thể vuốt ngang để chuyển.
-
-## Dựng lại ảnh
-
-Sau khi thay ảnh trong `Wedding/SOURCE HÌNH/`, sửa bảng `RECIPES` trong
-`tools/build-images.py` rồi chạy:
 
 ```bash
-python3 tools/build-images.py
+netlify deploy --prod --dir .
 ```
 
-Sinh WebP ở 640 / 1080 / 1600px cho `srcset`. Ảnh HEIC được giải mã qua `sips`.
+For GitHub Pages, push the folder and enable Pages on the branch root.
+Serve it over **https**, otherwise some browsers block audio autoplay.
 
-## Dựng lại dải ảnh màn OUR STORY
+## The page-6 film
 
-```bash
-python3 tools/build-story-bands.py
-```
+`assets/video/page6.mp4` is `Video page 6_new.mov` re-encoded to H.264 1280×720 with its
+AAC stereo soundtrack kept (6.5 MB, 30.6 s). It is **not muted**. `play()` is called inside
+the very tap that turns to page 6, because Safari only grants sound to a play() that sits in
+the user-gesture stack — a delayed play() would come out silent. If a browser still refuses
+sound, the film plays muted rather than not at all.
 
-Màn OUR STORY khác hai màn kia: mockup 7 là một collage phân lớp — người tách
-nền tràn ra mép, chồng lên nhau, chữ đặt đè lên ảnh. Không dựng lại được bằng
-luồng khối thông thường, nên cả màn là **một sân khấu khoá `aspect-ratio` đúng
-bằng mockup (4098×19770)**; bốn dải ảnh cắt thẳng từ mockup xếp khít nhau, chữ
-là HTML đặt tuyệt đối theo toạ độ mockup.
+While the film is on screen the background music is hushed, and it comes back when the
+guest moves on, so the two soundtracks never play over each other.
 
-Hai điều phải nhớ khi sửa màn này:
+## What was changed from the source artwork
 
-- **Chữ không reflow, nó phóng theo khung.** Đổi nội dung dài ngắn khác đi là
-  vỡ bố cục — phải chỉnh `--fs` tương ứng trong `css/story.css`.
-- **Số trong CSS là toạ độ điểm ảnh trên mockup gốc**, không phải phần trăm;
-  `calc()` lo phần quy đổi. Cần đo lại thì mở thẳng file mockup mà đối chiếu.
+- **The RSVP button is the design's own** “Send your reply!” pill: a live button sits
+  exactly over it.
+- **The printed placeholders were lifted off** the three RSVP boxes (`enter your name`,
+  `Share your wishes…`, `2 guets`) and replaced with live form fields, so typed text never
+  collides with printed text. The printed ▾ of the guest picker is kept. The guest-count
+  option is spelled **“2 guests”** — the artwork still reads “2 guets”.
+- **The countdown numerals were painted out** of the card image and are rendered live, pinned
+  to the centre of each printed label.
+- Everything else is the original artwork, composited at its measured position.
 
-Nền màn dùng `--cream-mock` (`#fffcef`, kem của mockup) chứ không phải
-`--cream-100`, vì các dải ảnh mang sẵn nền kem đó — lệch màu là lộ mép ảnh.
+## Accessibility
 
-Phông chữ trong mockup (serif condensed cho tên người, serif chân bằng cho mốc
-ngày) không có trong bộ site nạp và không nhận dạng được từ ảnh. Chữ vẫn để là
-text thật, `--fs` được hiệu chỉnh cho khớp **bề ngang** từng khối — sát nhất có
-thể mà không để hai cột tên đè nhau. Có file phông gốc thì thả vào
-`assets/fonts/`, khai `@font-face` là khớp tuyệt đối.
-
-## Dựng lại đồ hoạ màn WEDDING DETAIL
-
-```bash
-python3 tools/build-detail.py      # cần numpy + Pillow
-```
-
-Như màn OUR STORY, nguồn duy nhất đúng 100% là chính mockup 8 (tìm ở
-`Wedding/Wedding Invitation Flow/`, `Wedding/Material/` hoặc `Material/`), nên
-script cắt thẳng từ đó:
-
-- `detail-heart` — cả khối tim: trái tim, tên, ngày, chữ cong, đôi uyên ương,
-  dải rách và máy in là một ảnh, nên chữ không thể lệch khỏi trái tim.
-- `detail-pass` + `detail-strip` — vé, kẹp và dải 4 ảnh, nối khít nhau; đặt
-  bằng toạ độ mockup trong `css/detail.css`. Vé mockup in dữ liệu mẫu
-  (05.03.2027, Unique Wedding / Đặng Văn Bi) nên script xoá và in lại
-  07.03.2027 · Claris Palace Hall · 22 Hiệp Bình bằng Be Vietnam Pro.
-- `rsvp-lace.webp` — khung ren hoa quanh RSVP, tách khỏi nền nhung và cắt thành
-  9 ô trên đúng ranh giữa các bông, nên `border-image … round` lặp không mối
-  dù form cao bao nhiêu.
-- `detail-velvet` — vân nhung dệt lại theo phổ và màu nhung mockup, lặp liền mạch.
-
-Chữ lịch trình vẫn là HTML (giữ sàn 13px), nên khối đó cao hơn mockup.
-
-## Ảnh đôi uyên ương tách nền (không còn dùng)
-
-Khối tim nay cắt thẳng từ mockup nên `detail-couple.webp` không còn được trang
-nạp. Giữ lại công cụ để tham khảo:
-
-```bash
-python3 tools/build-couple.py
-```
-
-Tách `Wedding/SOURCE HÌNH/IMG_4470.jpg` khỏi nền đường phố rồi bồi viền trắng
-kiểu sticker như mockup 8, xuất `assets/photos/detail-couple.webp`.
-
-Ảnh gốc chụp ngoài đường (nhà cửa, xe máy, cây) nên không key màu được. Máy
-không có `rembg`, nhưng macOS có sẵn Vision: `tools/cutout.swift` gọi
-`VNGenerateForegroundInstanceMaskRequest` để lấy mặt nạ chủ thể. Script Python
-tự biên dịch file Swift đó (cần Xcode Command Line Tools), chạy, rồi nở mặt nạ
-ra ~2% bề ngang để làm viền trắng.
-
-## Dựng lại tiếng cào giấy
-
-```bash
-python3 tools/build-audio.py
-```
-
-Đọc `Wedding/paper scratching sound .mov`, gộp về mono, cắt phần lặng ở đầu,
-chuẩn hoá lên −3 dBFS rồi mã hoá AAC 96kbps thành `assets/sfx-scratch.m4a`
-(~35KB). Máy không có `ffmpeg` nên dùng `afconvert` của macOS.
-
-Không cắt phần đuôi: đuôi file đã tắt hẳn về 0 nên điểm nối khi loop không nghe
-"cạch" — cắt đi mới sinh ra bước nhảy biên độ đó. Âm lượng phát ra do hằng
-`VOLUME` trong `js/sfx.js` quyết, chỉnh ở đó chứ không phải mã hoá lại file.
-
-## Kiểm thử
-
-Cần server đang chạy ở cổng 8099. Không cần cài gói nào — điều khiển Chrome qua
-DevTools Protocol bằng WebSocket có sẵn của Node 24.
-
-```bash
-node tools/audit.mjs                 # kiểm tràn ngang mọi khổ máy
-node tools/audit.mjs --shots         # kèm chụp màn hình vào tools/shots/
-node tools/audit.mjs --w 844 --h 390 # máy nằm ngang
-node tools/flow-check.mjs            # chạy thật luồng cào thiệp → HOME
-node tools/flow-check.mjs --reduced  # chế độ tắt chuyển động
-```
-
-Soi riêng từng bước của màn mở thiệp:
-
-```bash
-node tools/audit.mjs --screen ob --state scratch --shots
-```
-
-## Còn để ngỏ
-
-- **RSVP chưa có backend.** Phản hồi lưu trong `localStorage` của máy khách; nối API
-  tại chỗ đánh dấu trong `js/rsvp.js`.
-- **Màn WEDDING DETAIL còn cao hơn mockup.** Khối tim, vé, dải ảnh, khung ren
-  bản đồ và bồ câu nay khớp 1:1 với mockup. Hai khối không siết thêm được vì đụng ngưỡng dùng
-  được, không phải vì chưa làm: lịch trình (+28%) vướng sàn chữ 13px trong
-  `tokens.css`, còn RSVP (+64%) vướng font 16px của ô nhập (nhỏ hơn là Safari
-  iOS tự phóng khi bấm vào) và vùng chạm 44px của nút chọn. Mockup vẽ form ở
-  khung 4098px nên chữ nhỏ hơn ngưỡng đọc được khi quy về bề ngang thật; phần
-  form trong mockup cũng là ảnh chụp form chưa style chứ không phải thiết kế.
-
-- **Màn OUR STORY thiếu đúng phông của mockup.** Bố cục và ảnh đã khớp bản thiết
-  kế (sai lệch điểm ảnh trung bình 5.88/255 so với mockup; dải chỉ có ảnh là
-  1.6). Phần còn lệch chỉ là mặt chữ: mockup dùng một serif condensed cho tên
-  người và một serif chân bằng cho mốc ngày, cả hai đều không có trong bộ Google
-  Fonts site nạp. Hệ quả thấy được: chữ thấp hơn bản thiết kế đôi chút, và khối
-  lời kết tuy đúng 10 dòng, đúng nhịp dòng, nhưng ngắt dòng ở chỗ khác. Xin được
-  file phông từ designer rồi khai `@font-face` là hết lệch.
+Every layer carries the text it depicts as `alt`, the scratch panel and the letter are real
+buttons, the QR dialog traps focus and closes on `Esc`, and `prefers-reduced-motion`
+disables the drifting butterflies, the spinning record and all entrance motion.

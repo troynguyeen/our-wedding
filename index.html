@@ -1,488 +1,334 @@
-<!DOCTYPE html>
-<html lang="vi">
+<!doctype html>
+<html lang="en" class="deck-on">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chí Thành &amp; Ngọc Trinh — Thiệp mời cưới</title>
-<meta name="description" content="Thiệp mời cưới của Chí Thành &amp; Ngọc Trinh — Chủ nhật, 07.03.2027 tại Claris Palace Hall, Thủ Đức, TP.HCM.">
-<meta name="theme-color" content="#1e2b16">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thành &amp; Trinh — 28.03.2027</title>
+<meta name="description" content="A love letter from Chí Thành &amp; Ngọc Trinh. Sunday 28 March 2027, 18:00 — Claris Palace, 22 Hiep Binh st, Hiep Binh Ward, Ho Chi Minh City.">
+<meta name="theme-color" content="#0b0d0a">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Chí Thành &amp; Ngọc Trinh — Thiệp mời cưới">
-<meta property="og:description" content="Chủ nhật, 07.03.2027 · Claris Palace Hall, Thủ Đức, TP.HCM">
-<meta property="og:image" content="assets/photos/ob-polaroid@1080.webp">
+<meta property="og:title" content="Thành &amp; Trinh — Save the Date">
+<meta property="og:description" content="Sunday 28 March 2027 · 18:00 · Claris Palace, Ho Chi Minh City">
+<meta property="og:image" content="assets/img/s8_page-800.webp">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='25' x='4' font-size='24' font-family='Georgia,serif' fill='%23b5b394'>T</text></svg>">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/scenes.css">
 
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/onboarding.css">
-<link rel="stylesheet" href="css/home.css">
-<link rel="stylesheet" href="css/story.css">
-<link rel="stylesheet" href="css/detail.css">
-<link rel="icon" href="assets/seal-monogram.webp">
+<link rel="preload" as="image" href="assets/img/bg15-800.webp">
+<link rel="preload" as="image" href="assets/img/s23_env.webp">
+<link rel="preload" as="image" href="assets/img/s1_title.webp">
+
+<noscript><style>
+  /* without scripting the tap-through deck cannot work —
+     hand the guest the written invitation instead. */
+  html.deck-on, html.deck-on body{ overflow:auto; height:auto; }
+  #deck{ display:none; }
+</style></noscript>
 </head>
+<body>
 
-<body data-screen="home" class="is-onboarding">
+<!-- Pages 1-8 are laid out on the 1320 x 2347 (9:16) design frame: every
+     --x/--y/--w below is a design pixel of that frame. -->
+<div id="deck">
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     ONBOARDING · mockups 1–5
-     One element tree, five states driven by [data-state] on .ob
-     ═══════════════════════════════════════════════════════════════════ -->
-<div class="ob" id="onboarding" data-state="sealed">
-  <div class="ob__bg"></div>
-
-  <div class="ob__stage">
-    <!-- the save-the-date card rides up out of the envelope. Dùng thẳng
-         ảnh thiết kế gốc thay vì dựng lại chữ bằng CSS, để font khớp tuyệt
-         đối với mockup thay vì phỏng theo bằng web font. -->
-    <div class="ob__card" id="obCard">
-      <div class="ob__cardLace" aria-hidden="true"></div>
-      <img class="ob__cardFace" src="assets/card-savedate.webp"
-           alt="Chí Thành &amp; Ngọc Trinh — 07.03.27">
-      <!-- ảnh thiết kế gốc không có dòng này, mockup 3 và 5 thì có -->
-      <p class="ob__cardKicker">Save the date</p>
-      <canvas class="ob__foil" id="obFoil" aria-hidden="true"></canvas>
-    </div>
-
-    <!-- envelope back: the pocket the card sits inside -->
-    <img class="ob__envOpen" src="assets/envelope-open.webp" alt="" aria-hidden="true">
-
-    <!-- polaroid that fans out once the envelope opens -->
-    <img class="ob__polaroid" src="assets/photos/ob-polaroid.webp"
-         srcset="assets/photos/ob-polaroid.webp 640w, assets/photos/ob-polaroid@1080.webp 1080w"
-         sizes="36vw" width="640" height="820"
-         alt="Ảnh cưới của Chí Thành và Ngọc Trinh" aria-hidden="true">
-
-    <!-- open envelope's front pocket, clipped to the V fold so it hides the
-         foot of the card and the polaroid once the envelope opens -->
-    <img class="ob__pocket" src="assets/envelope-open.webp" alt="" aria-hidden="true">
-
-    <!-- triện sáp nằm ngay đỉnh nếp gấp, vẽ lại nguyên vẹn vì đường cắt chữ V
-         của túi thư xén mất một nửa triện trong ảnh gốc -->
-    <img class="ob__foldSeal" src="assets/seal-monogram.webp" alt="" aria-hidden="true">
-
-    <!-- envelope front: sealed flap, carries the greeting. The envelope
-         itself is the tap target — bấm vào bức thư để mở, chứ không phải
-         chỉ chữ chú thích bên dưới. -->
-    <button class="ob__env" id="obTap" type="button"
-            aria-label="Chạm để mở thiệp mời cưới của Thành và Trinh">
-      <img class="ob__envPaper" src="assets/envelope-closed.webp" alt="" draggable="false">
-      <p class="ob__from">
-        <span class="ob__fromLead">a love letter from</span>
-        <span class="ob__fromNames">Thành &amp; Trinh</span>
-      </p>
-      <p class="ob__hint" id="obHint">scratch to see details</p>
-      <img class="ob__seal" src="assets/seal-monogram.webp" alt="" draggable="false">
-    </button>
-
-    <!-- chú thích thuần hiển thị, không phải nút bấm — chỉ để chỉ dẫn -->
-    <p class="ob__cta" aria-hidden="true">
-      <span class="ob__ctaText">Chạm để mở thiệp</span>
-      <span class="ob__ctaLine"></span>
-    </p>
+<!-- ══════════════ 1 · the letter arrives ══════════════ -->
+<section class="scene" data-scene="1" aria-label="A love letter from Thành and Trinh">
+  <div class="scene__amb" style="background-image:url(assets/img/bg15-480.webp)"></div>
+  <div class="stage">
+    <img class="stage__art" srcset="assets/img/bg15-480.webp 480w, assets/img/bg15-800.webp 800w, assets/img/bg15.webp 1320w" sizes="100vw" src="assets/img/bg15.webp" alt="" fetchpriority="high">
+    <img class="lyr anim" data-in="wipe" style="--x:212.4;--y:435.7;--w:891.6;--d:140ms"
+         srcset="assets/img/s1_title-480.webp 480w, assets/img/s1_title-800.webp 800w, assets/img/s1_title.webp 953w" sizes="68vw" src="assets/img/s1_title.webp" alt="a love letter from Thành &amp; Trinh">
+    <!-- the same envelope image as pages 2-4, so it can travel through them
+         without ever being swapped -->
+    <img class="lyr anim" data-in="unfoldX" style="--x:91.5;--y:851.2;--w:1126.4;--d:340ms"
+         srcset="assets/img/s23_env-480.webp 480w, assets/img/s23_env-800.webp 800w, assets/img/s23_env.webp 1195w" sizes="86vw" src="assets/img/s23_env.webp" alt="A cream envelope closed with a monogrammed wax seal">
   </div>
+</section>
 
-  <!-- Nút Bỏ qua đặt cố định theo góc màn hình (.ob), không theo .ob__stage —
-       để không bao giờ trùng chỗ với thiệp khi thiệp trồi lên lúc cào. -->
-  <button class="ob__skip" id="obSkip" type="button">Bỏ qua</button>
+<!-- ══════════════ 2 · scratch to see details ══════════════
+     Opens on exactly the frame page 1 ended on, then moves on from it in one
+     piece: the title fades, the envelope glides down to where this page has
+     it (the pocket starts mapped onto page 1's envelope box by
+     --tx/--ty/--ps) and the silver-covered card rises out of it (.emerge,
+     --rise design px). Last, the "scratch to see details" line writes in. -->
+<section class="scene" data-scene="2" aria-label="Scratch the silver panel to reveal the date">
+  <div class="scene__amb" style="background-image:url(assets/img/bg15-480.webp)"></div>
+  <div class="stage">
+    <img class="stage__art" srcset="assets/img/bg15-480.webp 480w, assets/img/bg15-800.webp 800w, assets/img/bg15.webp 1320w" sizes="100vw" src="assets/img/bg15.webp" alt="">
+    <img class="lyr fadeout" style="--x:212.4;--y:435.7;--w:891.6"
+         srcset="assets/img/s1_title-480.webp 480w, assets/img/s1_title-800.webp 800w, assets/img/s1_title.webp 953w" sizes="68vw" src="assets/img/s1_title.webp" alt="">
+    <img class="lyr anim scratch-hint" data-in="wipe" style="--x:269.8;--y:332.8;--w:771.3;--d:1050ms"
+         srcset="assets/img/s2_hint-480.webp 480w, assets/img/s2_hint.webp 699w" sizes="59vw" src="assets/img/s2_hint.webp" alt="scratch to see details">
+    <div class="pocket" style="--tx:-9.461;--ty:-203.158;--ps:1.014684">
+      <div class="emerge" style="--rise:578.75">
+        <!-- the card, waiting underneath the foil, still unwritten — the
+             lettering inks itself in on page 3, once the foil is gone -->
+        <img class="lyr" style="--x:270.8;--y:501.25;--w:777.32"
+             srcset="assets/img/s3_blank-480.webp 480w, assets/img/s3_blank.webp 900w" sizes="59vw" src="assets/img/s3_blank.webp" alt="">
+        <div class="scratch" id="scratch" style="--x:270.8;--y:501.25;--w:777.32;--h:761.77">
+          <img class="scratch__foil" srcset="assets/img/s2_foil-480.webp 480w, assets/img/s2_foil.webp 777w" sizes="59vw" src="assets/img/s2_foil.webp" alt="A silver scratch panel">
+          <canvas class="scratch__canvas" role="img"
+                  aria-label="Silver scratch panel — drag across it to reveal the wedding date"></canvas>
+          <span class="scratch__finger" aria-hidden="true"></span>
+        </div>
+      </div>
+      <!-- above the card so its foot stays tucked in -->
+      <img class="lyr" style="--x:99.5;--y:1039.1;--w:1110.1;z-index:4"
+           srcset="assets/img/s23_env-480.webp 480w, assets/img/s23_env-800.webp 800w, assets/img/s23_env.webp 1195w" sizes="84vw" src="assets/img/s23_env.webp" alt="">
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 3 · save the date ══════════════
+     Reached by itself the moment the scratch is done. It opens on exactly
+     the frame page 2 ended on, then the card lifts out of the envelope to
+     where the design shows it (--lx/--ly/--ls: page 2's card box relative to
+     this one) while the lettering inks in line by line. -->
+<section class="scene" data-scene="3" aria-label="Save the date: 28 March 2027" style="--in-delay:350ms">
+  <div class="scene__amb" style="background-image:url(assets/img/bg15-480.webp)"></div>
+  <div class="stage">
+    <img data-srcset="assets/img/bg15-480.webp 480w, assets/img/bg15-800.webp 800w, assets/img/bg15.webp 1320w" sizes="100vw" class="stage__art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/bg15.webp" alt="">
+    <div class="cardlift" style="--x:273.3;--y:326;--w:775;--h:759.5;--lx:-2.5;--ly:175.25;--ls:1.003">
+      <img data-srcset="assets/img/s3_blank-480.webp 480w, assets/img/s3_blank.webp 900w" sizes="59vw" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s3_blank.webp" alt="">
+      <img data-srcset="assets/img/s3_ink1-480.webp 480w, assets/img/s3_ink1.webp 900w" sizes="59vw" class="anim" data-in="ink" style="--d:0ms"
+           src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s3_ink1.webp" alt="Save the date">
+      <img data-srcset="assets/img/s3_ink2-480.webp 480w, assets/img/s3_ink2.webp 900w" sizes="59vw" class="anim" data-in="ink" style="--d:450ms"
+           src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s3_ink2.webp" alt="Chí Thành &amp; Ngọc Trinh">
+      <img data-srcset="assets/img/s3_ink3-480.webp 480w, assets/img/s3_ink3.webp 900w" sizes="59vw" class="anim" data-in="ink" style="--d:900ms"
+           src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s3_ink3.webp" alt="28.03.27">
+    </div>
+    <img data-srcset="assets/img/s23_env-480.webp 480w, assets/img/s23_env-800.webp 800w, assets/img/s23_env.webp 1195w" sizes="84vw" class="lyr" style="--x:99.5;--y:1039.1;--w:1110.1"
+         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s23_env.webp" alt="">
+  </div>
+</section>
+
+<!-- ══════════════ 4 · sealed again ══════════════ -->
+<section class="scene" data-scene="4" aria-label="The letter is sealed again">
+  <div class="scene__amb" style="background-image:url(assets/img/bg15-480.webp)"></div>
+  <div class="stage">
+    <img data-srcset="assets/img/bg15-480.webp 480w, assets/img/bg15-800.webp 800w, assets/img/bg15.webp 1320w" sizes="100vw" class="stage__art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/bg15.webp" alt="">
+    <img data-srcset="assets/img/s1_title-480.webp 480w, assets/img/s1_title-800.webp 800w, assets/img/s1_title.webp 953w" sizes="68vw" class="lyr anim" data-in="wipe" style="--x:212.4;--y:435.7;--w:891.6;--d:1000ms"
+         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s1_title.webp" alt="a love letter from Thành &amp; Trinh">
+    <!-- page 3's card and envelope, carried on into this page untouched.
+         The pocket is drawn at rest (the envelope where page 1 has it) and
+         starts mapped onto page 3's envelope box (--tx/--ty/--ps); the card
+         inside starts --travel higher, which is exactly page 3's card box. -->
+    <div class="pocket" style="--tx:9.324;--ty:200.218;--ps:0.985529">
+      <img data-srcset="assets/img/s3_card-480.webp 480w, assets/img/s3_card.webp 900w" sizes="60vw" class="lyr tuck" style="--x:267.85;--y:900;--w:786.38;--travel:772.37" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s3_card.webp" alt="">
+      <img data-srcset="assets/img/s23_env-480.webp 480w, assets/img/s23_env-800.webp 800w, assets/img/s23_env.webp 1195w" sizes="86vw" class="lyr" style="--x:91.5;--y:851.2;--w:1126.4"
+           src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s23_env.webp" alt="">
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 5 · the envelope opens ══════════════ -->
+<section class="scene" data-scene="5" aria-label="The envelope opens">
+  <div class="scene__amb" style="background-image:url(assets/img/bg15-480.webp)"></div>
+  <div class="stage">
+    <img data-srcset="assets/img/bg15-480.webp 480w, assets/img/bg15-800.webp 800w, assets/img/bg15.webp 1320w" sizes="100vw" class="stage__art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/bg15.webp" alt="">
+    <!-- the opened envelope unfolds downward from its flap -->
+    <img data-srcset="assets/img/s5_group-480.webp 480w, assets/img/s5_group-800.webp 800w, assets/img/s5_group.webp 1342w" sizes="96vw" class="lyr anim" data-in="unfoldY" style="--x:-24.8;--y:235.9;--w:1263.1;--d:260ms"
+         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s5_group.webp"
+         alt="The open envelope holding the save-the-date card, a photograph and red orchids">
+    <img data-srcset="assets/img/s5_bfl.webp 213w" sizes="14vw" class="lyr anim flutter" data-in="pop" style="--x:173.75;--y:205.5;--w:180.62;--d:0ms"
+         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s5_bfl.webp" alt="">
+    <img data-srcset="assets/img/s5_bfr.webp 269w" sizes="16vw" class="lyr anim flutter flutter--b" data-in="pop" style="--x:974;--y:239;--w:209.19;--d:120ms"
+         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s5_bfr.webp" alt="">
+  </div>
+</section>
+
+<!-- ══════════════ 6 · a day to remember ══════════════ -->
+<section class="scene" data-scene="6" aria-label="A day to remember — our wedding film">
+  <div class="scene__amb" style="background-image:url(assets/img/s6_top-480.webp)"></div>
+  <div class="stage stage--dark">
+    <!-- the two photo bands wipe in from the left over darkness, one after
+         the other; the film plays in the black box between them -->
+    <img data-srcset="assets/img/s6_top-480.webp 480w, assets/img/s6_top-800.webp 800w, assets/img/s6_top.webp 1320w" sizes="100vw" class="lyr anim" data-in="wipe" style="--x:0;--y:0;--w:1320;--d:0ms"
+         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s6_top.webp" alt="Thành lifting Trinh in the garden">
+    <img data-srcset="assets/img/s6_bot-480.webp 480w, assets/img/s6_bot-800.webp 800w, assets/img/s6_bot.webp 1320w" sizes="100vw" class="lyr anim" data-in="wipe" style="--x:0;--y:1637;--w:1320;--d:150ms"
+         src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s6_bot.webp" alt="Thành and Trinh on a bench">
+    <div class="film anim" data-in="wipe" style="--d:300ms">
+      <!-- the film carries its own sound, so it is NOT muted -->
+      <video id="film" data-src="assets/video/page6.mp4" data-mobile="assets/video/page6-m.mp4" poster="assets/video/page6-poster.jpg"
+             playsinline webkit-playsinline preload="none"></video>
+      <div class="film__title"><b>A Day to Remember</b><i>28 march 2027</i></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 7 · our story ══════════════ -->
+<section class="scene" data-scene="7" aria-label="Our story">
+  <div class="scene__amb" style="background-image:url(assets/img/s7_page-480.webp)"></div>
+  <div class="stage">
+    <img data-srcset="assets/img/s7_page-480.webp 480w, assets/img/s7_page-800.webp 800w, assets/img/s7_page.webp 1320w" sizes="100vw" class="stage__art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s7_page.webp"
+         alt="Thành and Trinh hand in hand. Love is a journey best shared with the ones we cherish most. Together with our families, we invite you to join us for an evening of warmth, laughter, and lifelong promises as we become husband and wife. Our Story: From a Glance to Forever. What started as a simple coincidence quickly turned into our favorite story. From long conversations late into the night to discovering shared dreams and quiet moments of joy, every step together brought us closer.">
+    <!-- the record printed on the artwork, as a play/pause button: the cut-out
+         sits exactly over it, so it can spin while the music plays -->
+    <button class="vinyl" id="vinyl" data-music
+            style="--x:957.3;--y:44.2;--w:216.4"
+            aria-pressed="false" aria-label="Play The Ordinary">
+      <img data-srcset="assets/img/s7_vinyl.webp 306w" sizes="17vw" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s7_vinyl.webp" alt="" aria-hidden="true">
+    </button>
+    <!-- the "Our Story" wax seal opens page 8 as a pop-up (#story8) -->
+    <button class="seal-hit" style="--x:544;--y:1042;--w:230;--h:230"
+            data-pop="story8" aria-haspopup="dialog" aria-label="Open: Our Story"></button>
+  </div>
+</section>
+
+<!-- ══════════════ 8 · when two opposites attract ══════════════ -->
+<section class="scene" data-scene="8" data-enter="wipeR"
+         aria-label="Our story: when two opposites attract">
+  <div class="scene__amb" style="background-image:url(assets/img/s8_page-480.webp)"></div>
+  <div class="stage">
+    <img data-srcset="assets/img/s8_page-480.webp 480w, assets/img/s8_page-800.webp 800w, assets/img/s8_page.webp 1320w" sizes="100vw" class="stage__art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/img/s8_page.webp"
+         alt="28 · 03 · 27. Our Story: When Two Opposites Attract. The Groom: a DevOps guy living in his own calm universe. The Bride: a marketing girlie and content creator who tells a thousand and one stories for a living. And now, we're getting married! Looking back, we're so grateful we both had the courage to let go of the past so we could become the best versions of ourselves for each other today. Ready for our greatest adventure yet! Thank you for being part of our story and celebrating this next chapter with us!">
+  </div>
+</section>
+
+  <div class="progress" aria-hidden="true"><b id="progress-bar"></b></div>
+  <div class="cue" aria-hidden="true"><span id="cue-text">tap to open</span><i></i></div>
+</div><!-- /#deck -->
+
+<!-- ══════════════ H1 · the invitation ══════════════ -->
+<section class="sect" id="h1" aria-label="The invitation">
+  <img class="sect__art" srcset="assets/img/h1bg-480.webp 480w, assets/img/h1bg-800.webp 800w, assets/img/h1bg-1200.webp 1200w, assets/img/h1bg.webp 1440w" sizes="100vw" src="assets/img/h1bg.webp" width="2732" height="10218" loading="lazy"
+       alt="A special invitation from Thành &amp; Trinh. Save the date: 28.03.2027 — the journey from the day we met to our wedding day. Meet us on 18:00 — we can't wait to see you at our special day! Celebrate with us at Claris Palace, 22 Hiep Binh st, Hiep Binh Ward, HCMC.">
+  <!-- the lettering is printed on the artwork, so each row is revealed by a
+       veil — the same backdrop with the lettering lifted off — that fades
+       away as the guest scrolls to it -->
+  <img class="lyr anim" data-in="veil" style="--x:300;--y:4820;--w:2132" src="assets/img/h1v_title.webp" alt="" aria-hidden="true">
+  <img class="lyr anim" data-in="veil" style="--x:0;--y:5423;--w:2732;--d:120ms" src="assets/img/h1v_date.webp" alt="" aria-hidden="true">
+  <img class="lyr anim" data-in="veil" style="--x:0;--y:5975;--w:2732;--d:120ms" src="assets/img/h1v_time.webp" alt="" aria-hidden="true">
+  <img class="lyr anim" data-in="veil" style="--x:0;--y:6500;--w:2732;--d:120ms" src="assets/img/h1v_venue.webp" alt="" aria-hidden="true">
+  <img class="lyr anim" data-in="veil" style="--x:1150;--y:9700;--w:450" src="assets/img/h1v_mono.webp" alt="" aria-hidden="true">
+  <img class="lyr anim" data-in="rise" style="--x:1036;--y:828;--w:1696"
+       srcset="assets/img/h1_polaroids-480.webp 480w, assets/img/h1_polaroids.webp 882w" sizes="calc(1696/2732*100vw)" src="assets/img/h1_polaroids.webp" alt="Two polaroid photographs of the couple" loading="lazy">
+  <img class="lyr anim" data-in="rise" style="--x:0;--y:2940;--w:2732"
+       srcset="assets/img/h1_count-480.webp 480w, assets/img/h1_count-800.webp 800w, assets/img/h1_count-1200.webp 1200w, assets/img/h1_count.webp 1420w" sizes="calc(2732/2732*100vw)" src="assets/img/h1_count.webp" alt="We're getting married — meet us on Sunday, 28 March 2027" loading="lazy">
+  <div class="cd anim" data-in="fade" id="countdown"
+       style="--x:726;--y:4206;--w:1320;--h:170" aria-label="Countdown to the wedding">
+    <b style="--cx:187"  data-cd="d">—</b><i style="--cx:389">:</i>
+    <b style="--cx:538"  data-cd="h">—</b><i style="--cx:702">:</i>
+    <b style="--cx:841"  data-cd="m">—</b><i style="--cx:1017">:</i>
+    <b style="--cx:1175" data-cd="s">—</b>
+  </div>
+  <img class="lyr anim" data-in="rise" style="--x:0;--y:7345;--w:2732"
+       srcset="assets/img/h1_plate-480.webp 480w, assets/img/h1_plate-800.webp 800w, assets/img/h1_plate.webp 1440w" sizes="100vw" src="assets/img/h1_plate.webp" alt="Our Wedding Details — click to see more" loading="lazy">
+  <button class="hit plate-hit" style="--x:750;--y:7424;--w:1165;--h:1572"
+          data-open-details aria-label="Open the wedding details"></button>
+</section>
+
+<!-- ══════════════ H2 · details, map, RSVP ══════════════
+     The page is the design itself (2732 x 15542); the live pieces — the map
+     link, the RSVP fields and button, the letter — sit over the boxes the
+     design draws for them. The printed placeholders were lifted off the
+     three RSVP boxes so typed text never collides with printed text. -->
+<section class="sect" id="h2" aria-label="Wedding details, directions and RSVP">
+  <img class="sect__art" srcset="assets/img/h2_page-480.webp 480w, assets/img/h2_page-800.webp 800w, assets/img/h2_page.webp 1440w" sizes="100vw" src="assets/img/h2_page.webp" width="2732" height="15542" loading="lazy"
+       alt="Timeline — 17:30 Welcome &amp; Gathering at Claris Palace, 22 Hiep Binh st, Hiep Binh Ward, HCMC · 18:00 Ceremony Begins · 18:30 Dinner Begins · 19:00 Icebreakers &amp; Fun · 20:30 Bouquet Toss &amp; Wrap-Up. Thank you for being a precious part of our happiest chapter!">
+  <!-- scroll reveals: a veil over each block fades away as the guest reaches
+       it. The monogram and timeline sit on the original backdrop, so their
+       veils are that backdrop; the map, RSVP card and letter sit on a dark
+       one, so theirs are a soft dark layer in the margins' own colour. -->
+  <img class="lyr anim" data-in="veil" style="--x:1253;--y:107;--w:186" src="assets/img/h2v_mono.webp" alt="" aria-hidden="true">
+  <img class="lyr anim" data-in="veil" style="--x:384;--y:418;--w:2009"
+       srcset="assets/img/h2v_time-560.webp 560w, assets/img/h2v_time.webp 1059w" sizes="74vw" src="assets/img/h2v_time.webp" alt="" aria-hidden="true">
+  <div class="veil-dark anim" data-in="veil" style="--x:41;--y:7537;--w:2621;--h:1631;--c:rgb(16,18,10)" aria-hidden="true"></div>
+  <div class="veil-dark anim" data-in="veil" style="--x:40;--y:9185;--w:2652;--h:3989;--c:rgb(14,11,4)" aria-hidden="true"></div>
+  <div class="veil-dark anim" data-in="veil" style="--x:56;--y:13239;--w:2596;--h:2060;--c:rgb(16,32,4)" aria-hidden="true"></div>
+
+  <a class="maplink" style="--x:101;--y:7597;--w:2501;--h:1511"
+     id="maplink" href="#" target="_blank" rel="noopener" aria-label="Open Claris Palace in Google Maps"></a>
+
+  <form class="rsvp" id="rsvp-form" style="--x:100;--y:9245;--w:2532;--h:3869" novalidate>
+    <label class="sr" for="rsvp-name">Your name</label>
+    <input class="fld" id="rsvp-name" name="name" type="text" autocomplete="name" placeholder="enter your name"
+           style="--fx:169;--fy:915;--fw:2205;--fh:219">
+
+    <input class="radio" type="radio" name="attending" id="a1" value="yes"    style="--fx:231.5;--fy:1496.5;--fs:110">
+    <span class="dot" style="--fx:231.5;--fy:1496.5;--fs:110"></span>
+    <label class="sr" for="a1">Wouldn't miss it for the world</label>
+
+    <input class="radio" type="radio" name="attending" id="a2" value="no"     style="--fx:231.5;--fy:1704.5;--fs:110">
+    <span class="dot" style="--fx:231.5;--fy:1704.5;--fs:110"></span>
+    <label class="sr" for="a2">Regretfully declines, wishing you a lifetime of love and happiness</label>
+
+    <input class="radio" type="radio" name="attending" id="a3" value="other"  style="--fx:231.5;--fy:2040.5;--fs:110">
+    <span class="dot" style="--fx:231.5;--fy:2040.5;--fs:110"></span>
+    <label class="sr" for="a3">Other — leave your wishes here</label>
+
+    <label class="sr" for="rsvp-wishes">Share your wishes</label>
+    <textarea class="fld" id="rsvp-wishes" name="wishes" rows="2" placeholder="Share your wishes…"
+              style="--fx:232;--fy:2229;--fw:2140;--fh:378"></textarea>
+
+    <label class="sr" for="rsvp-guests">Number of guests attending</label>
+    <select class="pick" id="rsvp-guests" name="guests" style="--fx:168;--fy:2885;--fw:579;--fh:219">
+      <option>1 guest</option><option selected>2 guests</option><option>3 guests</option>
+      <option>4 guests</option><option>5 guests</option><option>6+ guests</option>
+    </select>
+
+    <!-- the design's own "Send your reply!" pill is the button -->
+    <button class="send" type="submit" id="rsvp-send" style="--fx:759;--fy:3294;--fw:1080;--fh:229">
+      <span class="sr">Send your reply</span>
+    </button>
+    <p class="state" id="rsvp-state" style="--fx:100;--fy:3555;--fw:2332" role="status"></p>
+  </form>
+
+  <button class="letter-hit" id="letter" style="--x:116;--y:13299;--w:2476;--h:1940"
+          aria-label="One last thing — open the QR code to celebrate with us"></button>
+</section>
+
+<!-- one step back, from anywhere: deck page → the page before, H1 → page 8,
+     H2 → H1, the page-8 pop-up → closed. Hidden on page 1. -->
+<button class="back" id="back" type="button" aria-label="Back">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <path d="M14.5 5.5 8 12l6.5 6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</button>
+
+<!-- page 8, opened over page 7 by the "Our Story" seal -->
+<div class="pop" id="story8" hidden role="dialog" aria-modal="true" aria-label="Our story: when two opposites attract">
+  <div class="pop__card">
+    <img srcset="assets/img/s8_page-480.webp 480w, assets/img/s8_page-800.webp 800w, assets/img/s8_page.webp 1320w" sizes="90vw"
+         src="assets/img/s8_page.webp" width="1320" height="2347" loading="lazy"
+         alt="28 · 03 · 27. Our Story: When Two Opposites Attract. The Groom: a DevOps guy living in his own calm universe. The Bride: a marketing girlie and content creator who tells a thousand and one stories for a living. And now, we're getting married! Looking back, we're so grateful we both had the courage to let go of the past so we could become the best versions of ourselves for each other today. Ready for our greatest adventure yet! Thank you for being part of our story and celebrating this next chapter with us!">
+    <button class="pop__x" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
 </div>
 
+<!-- the music follows the guest past the deck, so the control has to as well -->
+<button class="mini-music" id="mini-music" data-music type="button"
+        aria-pressed="false" aria-label="Play The Ordinary">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+    <circle cx="12" cy="12" r="5.2"  fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/>
+    <circle cx="12" cy="12" r="1.7"  fill="currentColor"/>
+  </svg>
+</button>
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     APP · three screens
-     ═══════════════════════════════════════════════════════════════════ -->
-<div class="app" id="app">
-
-<!-- ───────────────────────────────────────────────────────────────────
-     SCREEN · HOME  (mockup 6)
-     ─────────────────────────────────────────────────────────────────── -->
-<main class="screen screen--home is-active" id="screen-home" data-screen="home">
-
-  <!-- collage: blurred photo card, note, envelope, seal.
-       .hero__stage là khung định vị chung: thẻ ảnh cắt tràn ở bên trong, còn
-       đĩa than và triện Our Story vắt qua mép thẻ nên phải nằm ngoài vùng cắt. -->
-  <section class="hero stage">
-    <div class="hero__stage" data-reveal>
-      <!-- Hai tác phẩm ghép sẵn của designer, xếp lớp đúng như bản thiết kế.
-           Chữ trong ảnh không phải text thật nên có <h1> ẩn bên dưới cho trình
-           đọc màn hình và cho kết quả tìm kiếm. -->
-      <h1 class="sr-only">Chí Thành &amp; Ngọc Trinh</h1>
-
-      <img class="hero__art" src="assets/photos/home-card.webp"
-           srcset="assets/photos/home-card.webp 640w, assets/photos/home-card@1080.webp 1080w, assets/photos/home-card@1600.webp 1600w"
-           sizes="(min-width: 32rem) 30rem, 100vw" width="640" height="847"
-           alt="Chí Thành và Ngọc Trinh">
-
-      <img class="hero__names" src="assets/photos/home-names.webp"
-           srcset="assets/photos/home-names.webp 640w, assets/photos/home-names@1080.webp 1080w"
-           sizes="(min-width: 32rem) 21rem, 70vw" width="640" height="186"
-           alt="" aria-hidden="true">
-
-      <!-- mảnh giấy và phong thư kề sát nhau, canh giữa khung -->
-      <div class="hero__collage">
-        <img class="hero__note" src="assets/photos/home-note.webp"
-             srcset="assets/photos/home-note.webp 640w, assets/photos/home-note@1080.webp 1080w"
-             sizes="(min-width: 32rem) 13rem, 43vw" width="640" height="988"
-             alt="Lời mời dự tiệc cưới của Chí Thành và Ngọc Trinh">
-        <img class="hero__envelope" src="assets/photos/home-envelope.webp"
-             srcset="assets/photos/home-envelope.webp 640w, assets/photos/home-envelope@1080.webp 1080w"
-             sizes="(min-width: 32rem) 15rem, 50vw" width="640" height="786"
-             alt="Phong thư đựng ảnh cưới, đề ngày 07.03.2027">
-      </div>
-
-      <button class="vinyl" id="vinyl" type="button" aria-pressed="false">
-        <img src="assets/vinyl.webp" alt="" draggable="false">
-        <span class="sr-only">Bật nhạc nền</span>
-      </button>
-
-      <button class="seal-btn" id="storyBtn" type="button" data-go="story">
-        <img src="assets/seal-ourstory.webp" alt="" draggable="false">
-        <span class="sr-only">Xem chuyện tình của chúng mình</span>
-      </button>
+<div class="modal" id="qr" hidden role="dialog" aria-modal="true" aria-labelledby="qr-h" tabindex="-1">
+  <div class="modal__card">
+    <h4 id="qr-h">Celebrate with us from afar</h4>
+    <img srcset="assets/img/qr-480.webp 480w, assets/img/qr.webp 554w" sizes="100vw" src="assets/img/qr.webp" alt="QR code to join the celebration online" width="1008" height="1005">
+    <p>For our loved ones who cannot be with us on the day — scan this and you will still be in the room.</p>
+    <div class="contact">
+      <p class="contact__ask">Please contact us for further information</p>
+      <a class="contact__row" href="tel:+84393405621"><span>Chí Thành</span><b>039 3405621</b></a>
+      <a class="contact__row" href="tel:+84707453133"><span>Ngọc Trinh</span><b>070 7453133</b></a>
     </div>
-  </section>
-
-
-  <!-- countdown -->
-  <section class="count stage" id="countdown">
-    <img class="count__lilyA" src="assets/lily-a.webp" alt="" aria-hidden="true" data-par=".10">
-    <img class="count__lilyB" src="assets/lily-b.webp" alt="" aria-hidden="true" data-par=".16">
-
-    <div class="wrap">
-      <p class="count__kicker" data-reveal>WE'RE GETTING MARRIED</p>
-      <p class="count__meet" data-reveal data-d="1">MEET US ON</p>
-      <p class="count__date" data-reveal data-d="2">Sunday, 07 March 2027</p>
-      <p class="count__lead" data-reveal data-d="3">count down &amp; join with us.</p>
-
-      <div class="clock" id="clock" data-reveal data-d="4" role="timer"
-           aria-label="Đếm ngược tới ngày cưới">
-        <div class="clock__u"><b id="cd-d">000</b><small>DAYS</small></div>
-        <div class="clock__u"><b id="cd-h">00</b><small>HOURS</small></div>
-        <div class="clock__u"><b id="cd-m">00</b><small>MINUTES</small></div>
-        <div class="clock__u"><b id="cd-s">00</b><small>SECONDS</small></div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- invitation ledger -->
-  <section class="ledger">
-    <div class="wrap">
-      <p class="ledger__lead" data-reveal>a special invitation from</p>
-      <p class="ledger__names" data-reveal data-d="1">Thành &amp; Trinh</p>
-
-      <dl class="ledger__list">
-        <div class="ledger__row" data-reveal>
-          <dt class="ledger__value">07.03.2027</dt>
-          <dd class="ledger__meta">
-            <b>Save the date</b>
-            <span>The journey from the day we met to our wedding day</span>
-          </dd>
-        </div>
-        <div class="ledger__row" data-reveal data-d="1">
-          <dt class="ledger__value">18:00</dt>
-          <dd class="ledger__meta">
-            <b>Meet us on</b>
-            <!-- ba chữ cuối dính liền: "day!" không bao giờ rơi xuống một mình,
-                 cả cụm "our special day!" cùng xuống dòng -->
-            <span>We can't wait to see you at our&nbsp;special&nbsp;day!</span>
-          </dd>
-        </div>
-        <div class="ledger__row ledger__row--place" data-reveal data-d="2">
-          <dt class="ledger__value">CLARIS</dt>
-          <dd class="ledger__meta">
-            <b>celebrate with us at</b>
-            <span>Claris Palace Hall<br>22 Hiệp Bình, Thủ Đức, TP.HCM</span>
-          </dd>
-        </div>
-      </dl>
-    </div>
-  </section>
-
-
-  <!-- details plate — dùng nguyên cụm ghép sẵn của designer: dải lụa, đĩa sứ,
-       thiệp có nơ và bộ dao nĩa. Chữ nằm trong ảnh nên nhãn nút để ở sr-only. -->
-  <section class="plate stage">
-    <button class="plate__btn" id="detailBtn" type="button" data-go="detail" data-reveal>
-      <img class="plate__art" src="assets/photos/home-plate.webp"
-           srcset="assets/photos/home-plate.webp 640w, assets/photos/home-plate@1080.webp 1080w, assets/photos/home-plate@1600.webp 1600w"
-           sizes="100vw" width="640" height="483" alt="">
-      <span class="sr-only">Our Wedding Details — xem chi tiết tiệc cưới</span>
-    </button>
-  </section>
-
-  <footer class="foot">
-    <img class="foot__mono" src="assets/monogram-t.webp" alt="" width="244" height="296" data-reveal>
-  </footer>
-</main>
-
-
-<!-- ───────────────────────────────────────────────────────────────────
-     SCREEN · OUR STORY  (mockup 7)
-     ─────────────────────────────────────────────────────────────────── -->
-<main class="screen screen--story" id="screen-story" data-screen="story" hidden>
-
-  <nav class="nav" aria-label="Chuyển màn hình">
-    <button class="nav__btn nav__btn--prev" type="button" data-go="home">
-      <span aria-hidden="true">‹</span> HOME
-    </button>
-    <button class="nav__btn nav__btn--next" type="button" data-go="detail">
-      WEDDING DETAIL <span aria-hidden="true">›</span>
-    </button>
-  </nav>
-
-  <!-- Sân khấu khoá tỉ lệ đúng bằng mockup 7 (4098×19770).
-       Ảnh và chữ đều đặt tuyệt đối theo phần trăm nên bố cục giữ nguyên tỉ lệ
-       ở mọi bề ngang. Chữ KHÔNG reflow — sửa nội dung dài ngắn khác đi thì
-       phải chỉnh cỡ chữ trong css/story.css cho khớp. -->
-  <div class="story">
-    <div class="story__stage">
-
-      <!-- Bốn dải cắt thẳng từ mockup, nền kem nướng sẵn, xếp khít nhau.
-           Dựng lại bằng: python3 tools/build-story-bands.py -->
-      <img class="story__band story__band--card"
-           src="assets/photos/story-card.webp"
-           srcset="assets/photos/story-card.webp 640w, assets/photos/story-card@1080.webp 1080w"
-           sizes="(min-width:34rem) 34rem, 100vw" width="640" height="464"
-           alt="Chí Thành và Ngọc Trinh" loading="lazy" decoding="async">
-
-      <img class="story__band story__band--disc"
-           src="assets/photos/story-disc.webp"
-           srcset="assets/photos/story-disc.webp 640w, assets/photos/story-disc@1080.webp 1080w"
-           sizes="(min-width:34rem) 34rem, 100vw" width="640" height="663"
-           alt="Bó hoa hồng đỏ và chiếc nhẫn trong hộp" loading="lazy" decoding="async">
-
-      <img class="story__band story__band--collage"
-           src="assets/photos/story-collage.webp"
-           srcset="assets/photos/story-collage.webp 640w, assets/photos/story-collage@1080.webp 1080w"
-           sizes="(min-width:34rem) 34rem, 100vw" width="640" height="1067"
-           alt="Những khoảnh khắc từ ngày hẹn hò đến lúc cầu hôn" loading="lazy" decoding="async">
-
-      <img class="story__band story__band--close"
-           src="assets/photos/story-close.webp"
-           srcset="assets/photos/story-close.webp 640w, assets/photos/story-close@1080.webp 1080w"
-           sizes="(min-width:34rem) 34rem, 100vw" width="640" height="565"
-           alt="Chí Thành và Ngọc Trinh trong trang phục cưới" loading="lazy" decoding="async">
-
-      <!-- nửa trên khung thẻ; nửa dưới và hai góc dưới nằm trong ảnh story-card -->
-      <div class="story__card"></div>
-
-      <!-- ─── thẻ giới thiệu · cột trái ─── -->
-      <h2 class="story__t story__t--l story__name">Nguyễn Chí Thành</h2>
-      <p class="story__t story__t--l story__alias">Gia Trưởng</p>
-      <p class="story__t story__t--l story__rank">(Trưởng Nam)</p>
-      <hr class="story__rule story__rule--a story__t--l">
-      <p class="story__t story__t--l story__hi">Xin chào, mình là…</p>
-      <p class="story__t story__t--l story__quote">“bạn này dễ thương quá.<br>chắc hong tên đâu”</p>
-      <hr class="story__rule story__rule--b story__t--l">
-      <p class="story__t story__t--l story__job">DevOps Engineer</p>
-      <p class="story__t story__t--l story__mini">“người trên núi”</p>
-
-      <!-- ─── thẻ giới thiệu · cột phải ─── -->
-      <h2 class="story__t story__t--r story__name">Nguyễn Minh Như Ngọc Trinh</h2>
-      <p class="story__t story__t--r story__alias">Thứ Dữ</p>
-      <p class="story__t story__t--r story__rank">(Thứ Nữ)</p>
-      <hr class="story__rule story__rule--a story__t--r">
-      <p class="story__t story__t--r story__hi">Xin chào, mình là…</p>
-      <p class="story__t story__t--r story__quote">“chắc quen chơi thôi.<br>tuần sau trap cho dở mệt”</p>
-      <hr class="story__rule story__rule--b story__t--r">
-      <p class="story__t story__t--r story__job">Product Branding</p>
-      <p class="story__t story__t--r story__mini">“người trên trời”</p>
-
-      <!-- ─── dòng thời gian ─── -->
-      <h3 class="story__t story__t--c story__when story__when--nov">Nov 2024</h3>
-      <p  class="story__t story__t--c story__what story__what--nov">When Two Opposites Attract</p>
-      <span class="story__dot story__dot--1"></span>
-      <span class="story__line story__line--1"></span>
-
-      <h3 class="story__t story__t--c story__when story__when--jan">Jan 2025</h3>
-      <p  class="story__t story__t--c story__what story__what--jan">Officially Started Dating</p>
-      <span class="story__dot story__dot--2"></span>
-      <span class="story__line story__line--2"></span>
-
-      <h3 class="story__t story__t--c story__when story__when--may">May 2026</h3>
-      <p  class="story__t story__t--c story__what story__what--may">She Said Yes</p>
-      <span class="story__dot story__dot--3"></span>
-      <span class="story__line story__line--3"></span>
-
-      <h3 class="story__t story__t--c story__when story__when--mar">March 2027</h3>
-      <p  class="story__t story__t--c story__what story__what--mar">And Now… We’re Getting Married!</p>
-      <span class="story__dot story__dot--4"></span>
-      <span class="story__line story__line--4"></span>
-
-      <!-- ─── lời kết ─── -->
-      <p class="story__sig">Thành &amp; Trinh</p>
-      <div class="story__close">
-        <p>Looking back, we’re so grateful we both had the courage to let go of the
-           past so we could become the best versions of ourselves for each other
-           today. Ready for our greatest adventure yet!</p>
-        <p>Thank you for being part of our story and celebrating this next chapter
-           with us!</p>
-      </div>
-
-    </div>
+    <button class="modal__close" id="qr-close" type="button">Close</button>
   </div>
-</main>
+</div>
 
-
-<!-- ───────────────────────────────────────────────────────────────────
-     SCREEN · WEDDING DETAIL  (mockup 8)
-     ─────────────────────────────────────────────────────────────────── -->
-<main class="screen screen--detail" id="screen-detail" data-screen="detail" hidden>
-
-  <nav class="nav" aria-label="Chuyển màn hình">
-    <button class="nav__btn nav__btn--prev" type="button" data-go="story">
-      <span aria-hidden="true">‹</span> OUR STORY
-    </button>
-    <button class="nav__btn nav__btn--next" type="button" data-go="home">
-      HOME <span aria-hidden="true">›</span>
-    </button>
-  </nav>
-
-  <!-- heart hero — cắt thẳng từ mockup 8 bằng tools/build-detail.py: trái tim,
-       tên, ngày, dòng chữ cong, đôi uyên ương, dải rách và máy in là MỘT ảnh,
-       nên chữ không bao giờ lệch khỏi trái tim ở bất kỳ bề ngang nào. -->
-  <section class="heart">
-    <img class="heart__art" src="assets/photos/detail-heart.webp"
-         srcset="assets/photos/detail-heart.webp 640w, assets/photos/detail-heart@1080.webp 1080w, assets/photos/detail-heart@1600.webp 1600w"
-         sizes="min(100vw, 34rem)" width="640" height="641"
-         alt="Chí Thành &amp; Ngọc Trinh — 07 · 03 · 27 — we can't wait to see you!">
-  </section>
-
-  <!-- schedule -->
-  <section class="sched">
-    <div class="sched__stage">
-      <!-- vé + kẹp + dải ảnh, đặt đúng toạ độ mockup; máy in nằm sẵn ở chân ảnh
-           khối tim nên mép trên khối này chính là khe máy in -->
-      <div class="sched__deco" aria-hidden="true">
-        <div class="sched__roll">
-          <img class="sched__pass" src="assets/photos/detail-pass.webp"
-               srcset="assets/photos/detail-pass.webp 420w, assets/photos/detail-pass@840.webp 840w"
-               sizes="calc(min(100vw, 34rem) * .305)" width="420" height="739" alt="">
-          <img class="sched__strip" src="assets/photos/detail-strip.webp"
-               srcset="assets/photos/detail-strip.webp 240w, assets/photos/detail-strip@480.webp 480w"
-               sizes="calc(min(100vw, 34rem) * .173)" width="240" height="1210" alt="" loading="lazy">
-        </div>
-      </div>
-
-      <ol class="sched__list">
-        <li class="sched__item" data-reveal>
-          <p class="sched__time">17:30</p>
-          <h3 class="sched__name">Welcome &amp; Gathering</h3>
-          <p class="sched__note">Claris Palace Hall<br>22 Hiệp Bình, Thủ Đức, TP.HCM</p>
-        </li>
-        <li class="sched__item" data-reveal>
-          <p class="sched__time">18:00</p>
-          <h3 class="sched__name">Ceremony Begins</h3>
-          <p class="sched__note">Join us as we step into our most cherished moments</p>
-        </li>
-        <li class="sched__item" data-reveal>
-          <p class="sched__time">18:30</p>
-          <h3 class="sched__name">Dinner Begins</h3>
-          <p class="sched__note">Savor every bite, fill your glasses, and let's toast to joy and love together</p>
-        </li>
-        <li class="sched__item" data-reveal>
-          <p class="sched__time">19:00</p>
-          <h3 class="sched__name">Icebreakers &amp; Fun</h3>
-          <p class="sched__note">Join our fun mini-games — you just might be the lucky one to take home a special gift from us!</p>
-        </li>
-        <li class="sched__item" data-reveal>
-          <p class="sched__time">20:30</p>
-          <h3 class="sched__name">Bouquet Toss &amp; Wrap-Up</h3>
-          <p class="sched__note">Catch the bouquet for a touch of luck, and join us for a warm send-off</p>
-        </li>
-      </ol>
-
-      <p class="sched__thanks" data-reveal>Thank you for being a precious part of our happiest chapter!</p>
-    </div>
-  </section>
-
-  <!-- một tấm nhung liền cho cả bản đồ, RSVP và chân trang — mỗi khối tự
-       có nền riêng thì lộ đường ráp giữa các khối -->
-  <div class="velvet">
-    <!-- map — khung ren và hai bồ câu đặt đúng toạ độ mockup 8: con trên trái
-         quay đầu sang phải, con dưới phải quay đầu sang trái, cùng hướng vào bản đồ -->
-    <section class="map">
-      <div class="map__stage">
-        <div class="map__frame" data-reveal>
-          <iframe class="map__embed" title="Bản đồ tới Claris Palace"
-                  src="https://www.google.com/maps?q=Claris+Palace%2C+22+Hi%E1%BB%87p+B%C3%ACnh%2C+Th%E1%BB%A7+%C4%90%E1%BB%A9c%2C+H%E1%BB%93+Ch%C3%AD+Minh&z=16&hl=vi&output=embed"
-                  loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-          <img class="map__lace" src="assets/map-frame.webp" alt="" aria-hidden="true">
-        </div>
-        <img class="map__dove map__dove--a" src="assets/dove-b.webp" alt="" aria-hidden="true" data-par=".06">
-        <img class="map__dove map__dove--b" src="assets/dove-a.webp" alt="" aria-hidden="true" data-par=".09">
-      </div>
-
-      <div class="wrap">
-        <p class="map__addr" data-reveal data-d="1">
-          Trung tâm Hội nghị &amp; Tiệc cưới Claris Palace<br>
-          22 Hiệp Bình, Thủ Đức, TP.HCM
-        </p>
-
-        <a class="map__btn" data-reveal data-d="2" target="_blank" rel="noopener"
-           href="https://www.google.com/maps/dir/?api=1&destination=Claris+Palace%2C+22+Hi%E1%BB%87p+B%C3%ACnh%2C+Th%E1%BB%A7+%C4%90%E1%BB%A9c%2C+H%E1%BB%93+Ch%C3%AD+Minh">
-          Chỉ đường
-        </a>
-      </div>
-    </section>
-
-    <!-- rsvp -->
-    <section class="rsvp stage">
-      <div class="wrap">
-        <div class="rsvp__lace" data-reveal>
-          <form class="rsvp__form" id="rsvpForm" novalidate>
-            <h2 class="rsvp__title">Xác nhận tham dự</h2>
-
-            <label class="fld">
-              <span class="fld__lb">Họ và tên</span>
-              <input type="text" name="name" required placeholder="Nhập tên của bạn" autocomplete="name">
-            </label>
-
-            <fieldset class="fld">
-              <legend class="fld__lb">Bạn sẽ tham dự chứ?</legend>
-              <label class="radio">
-                <input type="radio" name="attend" value="yes" checked>
-                <i aria-hidden="true"></i><span>Có, tôi sẽ tham dự</span>
-              </label>
-              <label class="radio">
-                <input type="radio" name="attend" value="no">
-                <i aria-hidden="true"></i><span>Tôi bận, rất tiếc không thể tham dự</span>
-              </label>
-            </fieldset>
-
-            <label class="fld" id="guestsFld">
-              <span class="fld__lb">Số lượng người tham dự</span>
-              <select name="guests">
-                <option>1 người</option><option>2 người</option><option>3 người</option>
-                <option>4 người</option><option>5 người</option><option>Trên 5 người</option>
-              </select>
-            </label>
-
-            <label class="fld">
-              <span class="fld__lb">Lời chúc gửi tới cô dâu chú rể</span>
-              <textarea name="wish" rows="3" placeholder="Viết đôi lời chúc mừng…"></textarea>
-            </label>
-
-            <button class="rsvp__submit" type="submit">Gửi xác nhận</button>
-            <p class="rsvp__msg" id="rsvpMsg" role="status"></p>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <footer class="foot foot--wine">
-      <img class="foot__mono" src="assets/monogram-t.webp" alt="" width="244" height="296" data-reveal>
-    </footer>
-  </div>
-</main>
-
-</div><!-- /.app -->
-
-<audio id="bgm" loop preload="none" src="assets/music.mp3"></audio>
-
-<script type="module" src="js/main.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
