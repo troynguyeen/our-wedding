@@ -169,7 +169,8 @@ yellow *Khác*. The answer is a dropdown, so it can be corrected by hand. After 
 script, run `setup` again and publish a new version (**Manage deployments ▸ Edit ▸ New
 version**); the `/exec` URL stays the same.
 The `Summary` sheet counts the people coming, and each reply is emailed to the script's
-owner (set `NOTIFY_EMAIL` to send it elsewhere). Replies that trip the hidden bot trap go
+owner (to copy others in, add the script property `EXTRA_EMAILS` under **Project
+Settings ▸ Script properties**; keep addresses out of this public repository). Replies that trip the hidden bot trap go
 to `Spam`. A guest who sends twice appears twice, so delete the older row.
 
 The guest must choose whether they are coming; the guest count starts at 1 and is stored as

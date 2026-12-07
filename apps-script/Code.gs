@@ -30,8 +30,16 @@ var COLORS = {
 var HEADER_BG = '#5b3f8f';
 var BAND_BG = '#f6f3fa';
 
-/** Where the notices go. Empty = the account that owns this script. */
-var NOTIFY_EMAIL = '';
+/** Notices always go to the account that owns this script. To copy others in,
+ *  add a script property (Project Settings ▸ Script properties) named
+ *  EXTRA_EMAILS, with addresses separated by commas. It is kept there, not
+ *  here, so no address ends up in the public repository. */
+function recipients_() {
+  var extra = PropertiesService.getScriptProperties().getProperty('EXTRA_EMAILS');
+  return [Session.getEffectiveUser().getEmail(), String(extra || '').trim()]
+    .filter(String)
+    .join(',');
+}
 
 /** Run from the editor: creates and formats the sheets, asks for permissions.
  *  Safe to run again at any time. */
@@ -205,7 +213,7 @@ function notify_(reply) {
   try {
     var when = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH:mm · dd/MM/yyyy');
     MailApp.sendEmail(
-      NOTIFY_EMAIL || Session.getEffectiveUser().getEmail(),
+      recipients_(),
       '💌 ' + reply.name + ' — ' + LABELS[reply.attending],
       // plain text, for mail apps that do not show the designed version
       'Tên: ' + reply.name + '\n' +
