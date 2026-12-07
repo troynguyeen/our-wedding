@@ -203,17 +203,102 @@ function writeSummary_(sheet) {
 /** A failed email must never fail a reply that is already saved. */
 function notify_(reply) {
   try {
+    var when = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'HH:mm · dd/MM/yyyy');
     MailApp.sendEmail(
       NOTIFY_EMAIL || Session.getEffectiveUser().getEmail(),
-      'RSVP: ' + reply.name + ' — ' + LABELS[reply.attending],
+      '💌 ' + reply.name + ' — ' + LABELS[reply.attending],
+      // plain text, for mail apps that do not show the designed version
       'Tên: ' + reply.name + '\n' +
       'Trả lời: ' + LABELS[reply.attending] + '\n' +
       'Số khách: ' + reply.guests + '\n' +
-      'Lời chúc: ' + (reply.wishes || '-')
+      'Lời chúc: ' + (reply.wishes || '-'),
+      {
+        name: 'Thiệp cưới Thành & Trinh',
+        htmlBody: emailHtml_(reply, when, SpreadsheetApp.getActiveSpreadsheet().getUrl())
+      }
     );
   } catch (err) {
     console.error('RSVP notice not sent: ' + err);
   }
+}
+
+/** The notice in the invitation's wine and ivory. Tables and inline styles,
+ *  because that is what mail apps reliably render. */
+function emailHtml_(reply, when, sheetUrl) {
+  var serif = "font-family:'EB Garamond',Georgia,'Times New Roman',serif;";
+  var sans = 'font-family:Arial,Helvetica,sans-serif;';
+  var color = COLORS[reply.attending];
+  var label = 'font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#9a7b72;' + sans;
+
+  var wishes = reply.wishes
+    ? '<tr><td style="padding:22px 36px 0">' +
+        '<div style="' + label + 'padding-bottom:8px">Lời chúc</div>' +
+        '<div style="border-left:3px solid #5d1f1e;background:#f7f3ec;padding:14px 18px;' +
+          'font-size:18px;line-height:1.55;font-style:italic;color:#3d1414;' +
+          'word-break:break-word;' + serif + '">' +
+          escapeHtml_(reply.wishes).replace(/\r?\n/g, '<br>') +
+        '</div>' +
+      '</td></tr>'
+    : '';
+
+  return '' +
+  '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efe9df">' +
+  '<tr><td align="center" style="padding:28px 12px">' +
+  '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" ' +
+    'style="max-width:520px;background:#ffffff;border-radius:14px;overflow:hidden">' +
+
+    '<tr><td align="center" style="background:#4a1b1b;padding:30px 24px 26px">' +
+      '<div style="font-size:30px;color:#f6efe4;' + serif + '">Thành &amp; Trinh</div>' +
+      '<div style="font-size:11px;letter-spacing:4px;color:#d9bfae;padding-top:8px;' + sans + '">' +
+        '28 · 03 · 2027</div>' +
+    '</td></tr>' +
+
+    '<tr><td align="center" style="padding:30px 36px 0">' +
+      '<div style="' + label + '">Phản hồi mới</div>' +
+      '<div style="font-size:30px;line-height:1.25;color:#3d1414;padding:10px 0 14px;' +
+        'word-break:break-word;' + serif + '">' + escapeHtml_(reply.name) + '</div>' +
+      '<span style="display:inline-block;padding:8px 20px;border-radius:999px;font-size:14px;' +
+        'font-weight:bold;background:' + color[0] + ';color:' + color[1] + ';' + sans + '">' +
+        LABELS[reply.attending] + '</span>' +
+    '</td></tr>' +
+
+    '<tr><td style="padding:26px 36px 0">' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" ' +
+        'style="border-top:1px solid #eadfd3;border-bottom:1px solid #eadfd3">' +
+        '<tr>' +
+          '<td width="50%" align="center" valign="top" style="padding:16px 8px">' +
+            '<div style="' + label + '">Số khách</div>' +
+            '<div style="font-size:26px;color:#3d1414;padding-top:6px;' + serif + '">' +
+              reply.guests + '</div>' +
+          '</td>' +
+          '<td width="50%" align="center" valign="top" style="padding:16px 8px;border-left:1px solid #eadfd3">' +
+            '<div style="' + label + '">Gửi lúc</div>' +
+            '<div style="font-size:16px;color:#3d1414;padding-top:10px;' + serif + '">' +
+              when + '</div>' +
+          '</td>' +
+        '</tr>' +
+      '</table>' +
+    '</td></tr>' +
+
+    wishes +
+
+    '<tr><td align="center" style="padding:28px 36px 34px">' +
+      '<a href="' + sheetUrl + '" style="display:inline-block;background:#5d1f1e;color:#ffffff;' +
+        'text-decoration:none;font-size:14px;padding:13px 28px;border-radius:999px;' + sans + '">' +
+        'Xem danh sách khách mời</a>' +
+    '</td></tr>' +
+
+  '</table>' +
+  '<div style="font-size:12px;color:#9a7b72;padding-top:16px;' + sans + '">' +
+    'Thư tự động từ thiệp cưới online của Thành &amp; Trinh</div>' +
+  '</td></tr></table>';
+}
+
+/** A guest's text is shown as text, never as markup. */
+function escapeHtml_(value) {
+  return String(value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 /** Stops a guest's text being run as a spreadsheet formula. */
