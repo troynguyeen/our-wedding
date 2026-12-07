@@ -267,9 +267,12 @@
 
     <label class="sr" for="rsvp-guests">Number of guests attending</label>
     <select class="pick" id="rsvp-guests" name="guests" style="--fx:168;--fy:2885;--fw:579;--fh:219">
-      <option>1 guest</option><option selected>2 guests</option><option>3 guests</option>
+      <option selected>1 guest</option><option>2 guests</option><option>3 guests</option>
       <option>4 guests</option><option>5 guests</option><option>6+ guests</option>
     </select>
+
+    <!-- bot trap: off screen and out of the tab order, so a person never fills it -->
+    <input class="sr" type="text" name="hp_note" tabindex="-1" autocomplete="off" aria-hidden="true">
 
     <!-- the design's own "Send your reply!" pill is the button -->
     <button class="send" type="submit" id="rsvp-send" style="--fx:759;--fy:3294;--fw:1080;--fh:229">

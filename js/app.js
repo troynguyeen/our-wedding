@@ -780,6 +780,11 @@
     var btn   = $('#rsvp-send', form);
     var state = $('#rsvp-state');
     var wishes = $('#rsvp-wishes', form);
+    var THANKS = {
+      yes:   'Your seat is saved. ♥',
+      no:    'You will be missed — thank you for your wishes. ♥',
+      other: 'We have received your message. ♥'
+    };
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -790,11 +795,20 @@
         window.setTimeout(function () { form.classList.remove('is-invalid'); }, 1200);
         return;
       }
+      form.classList.remove('is-error');
+      var attending = (form.elements.attending && form.elements.attending.value) || '';
+      if (!attending) {
+        form.classList.add('is-error');
+        if (state) state.textContent = 'Please let us know whether you can make it.';
+        return;
+      }
       var data = {
         name: name,
-        attending: (form.elements.attending && form.elements.attending.value) || '',
-        guests: (form.elements.guests && form.elements.guests.value) || '',
+        attending: attending,
+        // someone who declines brings nobody, whatever the picker says
+        guests: attending === 'no' ? 0 : parseInt(form.elements.guests.value, 10) || 1,
         wishes: (wishes && wishes.value || '').trim(),
+        hp_note: form.elements.hp_note.value,
         ua: navigator.userAgent
       };
 
@@ -807,13 +821,14 @@
         form.classList.add(ok ? 'is-sent' : 'is-error');
         if (state) {
           state.textContent = ok
-            ? 'Thank you, ' + name.split(' ').slice(-1)[0] + '. Your seat is saved. ♥'
+            ? 'Thank you, ' + name.split(' ').slice(-1)[0] + '. ' + THANKS[attending]
             : 'We could not reach the server — please try again, or text us directly.';
         }
         if (!ok) btn.disabled = false;
       };
 
-      if (!url) { window.setTimeout(function () { finish(true); }, 650); return; }
+      // nowhere to store it: say so, never pretend the reply arrived
+      if (!url) { finish(false); return; }
 
       fetch(url, {
         method: 'POST',
@@ -831,6 +846,8 @@
     $$('input[name="attending"]', form).forEach(function (r) {
       r.addEventListener('change', function () {
         form.setAttribute('data-choice', r.value);
+        form.classList.remove('is-error');
+        form.elements.guests.disabled = r.value === 'no';
         if (r.value === 'other' && wishes) wishes.focus();
       });
     });

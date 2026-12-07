@@ -237,6 +237,7 @@ html.deck-done .mini-music.is-missing{ opacity:0; visibility:hidden; pointer-eve
 .send:focus-visible{ outline:calc(8 * var(--u)) solid #5d1f1e; outline-offset:calc(10 * var(--u)); }
 .send[disabled]{ cursor:default; background:rgba(239,236,229,.35); transform:none; }
 
+.rsvp .pick:disabled{ opacity:.35; cursor:default }
 .is-sent  .send, .is-sent .fld, .is-sent .radio, .is-sent .pick{ pointer-events:none }
 .rsvp .state{
   position:absolute;

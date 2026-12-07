@@ -154,16 +154,23 @@ pulses with a ring until it is tapped.
 ## 2 · Wire up the RSVP
 
 1. Create a Google Sheet.
-2. **Extensions ▸ Apps Script**, delete the placeholder, paste **`apps-script/Code.gs`**.
-3. **Deploy ▸ New deployment ▸ Web app** — *Execute as:* **Me**, *Who has access:* **Anyone**.
-4. Copy the `…/exec` URL into `js/config.js`:
+2. **Extensions ▸ Apps Script**, delete the placeholder, paste **`apps-script/Code.gs`**, save.
+3. Run the function `setup` once and grant the permissions (the sheet and sending email).
+4. **Deploy ▸ New deployment ▸ Web app** — *Execute as:* **Me**, *Who has access:* **Anyone**.
+5. Copy the `…/exec` URL into `js/config.js`:
 
 ```js
 RSVP_ENDPOINT: 'https://script.google.com/macros/s/AKfy…/exec',
 ```
 
 Responses land in a sheet called `RSVP`: timestamp, name, attending, guests, wishes.
-Left empty, the form still validates and thanks the guest but stores nothing.
+The `Summary` sheet counts the people coming, and each reply is emailed to the script's
+owner (set `NOTIFY_EMAIL` to send it elsewhere). Replies that trip the hidden bot trap go
+to `Spam`. A guest who sends twice appears twice, so delete the older row.
+
+The guest must choose whether they are coming; the guest count starts at 1 and is stored as
+0 for a "no" ("6+" is stored as 6). With `RSVP_ENDPOINT` empty the form tells the guest it
+could not send.
 
 The request is sent as `text/plain` on purpose — that keeps it a CORS "simple request",
 which is the only kind an Apps Script web app can answer without a preflight.

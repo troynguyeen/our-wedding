@@ -3,9 +3,9 @@
    --------------------------------------------------------------- */
 window.WEDDING = {
   /* 1 ▸ RSVP.  Deploy apps-script/Code.gs as a Web app and paste the
-        .../exec URL here.  Leave empty to run the form in demo mode
-        (it still validates + thanks the guest, but stores nothing). */
-  RSVP_ENDPOINT: '',
+        .../exec URL here.  Left empty, the form tells the guest it
+        could not send. */
+  RSVP_ENDPOINT: 'https://script.google.com/macros/s/AKfycbz20uR7aFM0gxhw2E3Tjwl-Kcil5HvGP6lFpPdrkUbvqfNi6loBbMGsCHCo2RBy6MAF/exec',
 
   /* 2 ▸ Background music. Drop your file at assets/audio/the-ordinary.mp3
         (or point this at any direct https URL).                      */
