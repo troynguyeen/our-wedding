@@ -179,11 +179,14 @@ function getSummarySheet_() {
 /** Live formulas, so deleting or correcting a row updates the totals. */
 function writeSummary_(sheet) {
   var src = "'" + SHEET_NAME + "'!";
+  // SUMPRODUCT with a single argument: no "," or ";" to get wrong, whatever
+  // the spreadsheet's locale is
+  var is = function (k) { return '(' + src + 'C2:C="' + LABELS[k] + '")'; };
   var rows = [
-    ['Tổng số khách sẽ đến', '=SUMIF(' + src + 'C2:C, "' + LABELS.yes + '", ' + src + 'D2:D)'],
-    ['Số phản hồi: tham dự', '=COUNTIF(' + src + 'C2:C, "' + LABELS.yes + '")'],
-    ['Số phản hồi: không tham dự', '=COUNTIF(' + src + 'C2:C, "' + LABELS.no + '")'],
-    ['Số phản hồi: khác (xem lời chúc)', '=COUNTIF(' + src + 'C2:C, "' + LABELS.other + '")']
+    ['Tổng số khách sẽ đến', '=SUMPRODUCT(' + is('yes') + '*(' + src + 'D2:D))'],
+    ['Số phản hồi: tham dự', '=SUMPRODUCT(--' + is('yes') + ')'],
+    ['Số phản hồi: không tham dự', '=SUMPRODUCT(--' + is('no') + ')'],
+    ['Số phản hồi: khác (xem lời chúc)', '=SUMPRODUCT(--' + is('other') + ')']
   ];
   sheet.clear();
   sheet.getRange(1, 1, rows.length, 2).setValues(rows).setVerticalAlignment('middle');

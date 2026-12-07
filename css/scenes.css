@@ -248,7 +248,7 @@ html.deck-done .mini-music.is-missing{ opacity:0; visibility:hidden; pointer-eve
   font-family:"EB Garamond",Georgia,serif; font-size:calc(72 * var(--u));
   opacity:0; transition:opacity .4s ease .1s;
 }
-.is-sent .state, .is-error .state{ opacity:1 }
+.is-sending .state, .is-sent .state, .is-error .state{ opacity:1 }
 .is-invalid .fld[name="name"]{ animation:nudge .5s; background:rgba(190,60,50,.14) }
 
 /* ---------- 7 ▸ QR modal ------------------------------------ */

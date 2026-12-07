@@ -830,6 +830,9 @@
       // nowhere to store it: say so, never pretend the reply arrived
       if (!url) { finish(false); return; }
 
+      // the script takes a few seconds, so answer the tap straight away
+      if (state) state.textContent = 'Sending your reply…';
+
       fetch(url, {
         method: 'POST',
         // text/plain keeps this a "simple request": no CORS preflight,
